@@ -77,6 +77,7 @@ fun TextArea(
     readOnly: Boolean = false,
     supportedFileTypes: Array<String> = arrayOf("text/*", "application/json"),
     enableFullscreen: Boolean = true,
+    enableFileImport: Boolean = true,
     onImportError: ((String) -> Unit)? = null
 ) {
     val context = LocalContext.current
@@ -143,15 +144,17 @@ fun TextArea(
                         )
                     }
 
-                    Icon(
-                        imageVector = HugeIcons.FileImport,
-                        contentDescription = stringResource(R.string.text_area_import_from_file),
-                        modifier = Modifier
-                            .onClick(onClick = {
-                                filePickerLauncher.launch(supportedFileTypes)
-                            })
-                            .size(24.dp)
-                    )
+                    if (enableFileImport) {
+                        Icon(
+                            imageVector = HugeIcons.FileImport,
+                            contentDescription = stringResource(R.string.text_area_import_from_file),
+                            modifier = Modifier
+                                .onClick(onClick = {
+                                    filePickerLauncher.launch(supportedFileTypes)
+                                })
+                                .size(24.dp)
+                        )
+                    }
                 }
             }
 

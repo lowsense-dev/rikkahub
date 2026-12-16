@@ -1967,4 +1967,13 @@
   <string name="media_creation_page_add_reference_image">Добавить референсное изображение</string>
   <string name="setting_provider_page_remove_provider_override">Удалить переопределение провайдера</string>
   <string name="error_card_copy_message">Копировать сообщение об ошибке</string>
+  <string name="assistant_page_reset_system_prompt">Сбросить к исходному</string>
+  <string name="assistant_page_reset_system_prompt_confirm">Сбросить системный промпт к первоначальному?</string>
+  <string name="assistant_page_reset_system_prompt_success">Системный промпт сброшен</string>
+  <string name="setting_provider_page_deleted">Провайдер удалён: %s</string>
+  <string name="setting_provider_page_use_all_upstream_models">Все модели апстрима</string>
+  <string name="setting_provider_page_use_all_upstream_models_desc">Автоматически загружать и использовать все модели провайдера без ручного добавления и переключения</string>
+  <string name="setting_provider_page_sync_upstream_models">Обновить модели</string>
+  <string name="setting_provider_page_upstream_auto_tag">Все апстрим</string>
+  <string name="search_detail_api_key_optional_placeholder">Необязательно для self-hosted инстанса</string>
 </resources>

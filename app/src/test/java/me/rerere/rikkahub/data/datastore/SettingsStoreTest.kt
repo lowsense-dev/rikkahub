@@ -229,15 +229,41 @@ class SettingsStoreTest {
     }
 
     @Test
+    fun `a deleted built-in provider stays deleted across restarts`() = runBlocking {
+        val store = open().store
+        val removed = DEFAULT_PROVIDERS.first()
+        store.awaitLoaded()
+
+        store.update { settings -> settings.copy(providers = settings.providers.filter { it.id != removed.id }) }
+
+        assertFalse(store.settingsFlow.value.providers.any { it.id == removed.id })
+        val afterSingleDelete = reopened()
+        assertFalse(afterSingleDelete.providers.any { it.id == removed.id })
+
+        val storeAfterReopen = open().store
+        storeAfterReopen.awaitLoaded()
+        storeAfterReopen.update { it.copy(providers = emptyList()) }
+
+        assertTrue(storeAfterReopen.settingsFlow.value.providers.isEmpty())
+        assertTrue(reopened().providers.isEmpty())
+    }
+
+    @Test
     fun `settings are normalized as soon as they are updated`() = runBlocking {
         val store = open().store
 
         store.update {
-            it.copy(providers = emptyList(), favoriteModels = listOf(Uuid.random()), searchServiceSelected = 5)
+            it.copy(
+                assistants = emptyList(),
+                providers = emptyList(),
+                favoriteModels = listOf(Uuid.random()),
+                searchServiceSelected = 5,
+            )
         }
 
         val settings = store.settingsFlow.value
-        assertEquals(DEFAULT_PROVIDERS.map { it.id }, settings.providers.map { it.id })
+        assertEquals(DEFAULT_ASSISTANTS.map { it.id }, settings.assistants.map { it.id })
+        assertTrue(settings.providers.isEmpty())
         assertEquals(emptyList<Uuid>(), settings.favoriteModels)
         assertEquals(0, settings.searchServiceSelected)
     }

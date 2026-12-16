@@ -109,6 +109,14 @@ fun ProviderConfigure(
                 onCheckedChange = { onEdit(provider.copyProvider(enabled = it)) },
                 headlineContent = { Text(stringResource(R.string.setting_provider_page_enable)) },
             )
+            if (!allowTypeSwitch) {
+                switchItem(
+                    checked = provider.useAllUpstreamModels,
+                    onCheckedChange = { onEdit(provider.copyProvider(useAllUpstreamModels = it)) },
+                    headlineContent = { Text(stringResource(R.string.setting_provider_page_use_all_upstream_models)) },
+                    supportingContent = { Text(stringResource(R.string.setting_provider_page_use_all_upstream_models_desc)) },
+                )
+            }
         }
 
         when (provider) {
@@ -152,18 +160,21 @@ fun ProviderSetting.convertTo(type: KClass<out ProviderSetting>): ProviderSettin
         ProviderSetting.OpenAI::class -> ProviderSetting.OpenAI(
             id = this.id, enabled = this.enabled, name = this.name, models = this.models,
             customHeaders = this.customHeaders, builtIn = this.builtIn,
+            useAllUpstreamModels = this.useAllUpstreamModels,
             description = this.description, shortDescription = this.shortDescription,
             apiKey = apiKey, baseUrl = convertedBaseUrl
         )
         ProviderSetting.Google::class -> ProviderSetting.Google(
             id = this.id, enabled = this.enabled, name = this.name, models = this.models,
             customHeaders = this.customHeaders, builtIn = this.builtIn,
+            useAllUpstreamModels = this.useAllUpstreamModels,
             description = this.description, shortDescription = this.shortDescription,
             apiKey = apiKey, baseUrl = convertedBaseUrl
         )
         ProviderSetting.Claude::class -> ProviderSetting.Claude(
             id = this.id, enabled = this.enabled, name = this.name, models = this.models,
             customHeaders = this.customHeaders, builtIn = this.builtIn,
+            useAllUpstreamModels = this.useAllUpstreamModels,
             description = this.description, shortDescription = this.shortDescription,
             apiKey = apiKey, baseUrl = convertedBaseUrl
         )

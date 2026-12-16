@@ -89,7 +89,9 @@ import kotlin.uuid.Uuid
 fun AssistantPage(vm: AssistantVM = koinViewModel()) {
     val settings by vm.settings.collectAsStateWithLifecycle()
     val createState = useEditState<Assistant> {
-        vm.addAssistant(it)
+        vm.addAssistant(
+            if (it.initialSystemPrompt == null) it.copy(initialSystemPrompt = it.systemPrompt) else it
+        )
     }
     val navController = LocalNavController.current
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()

@@ -57,6 +57,7 @@ sealed class ProviderSetting {
     abstract val customHeaders: List<CustomHeader>
 
     abstract val builtIn: Boolean
+    abstract val useAllUpstreamModels: Boolean
     abstract val description:
         @Composable()
         () -> Unit
@@ -81,6 +82,7 @@ sealed class ProviderSetting {
         models: List<Model> = this.models,
         customHeaders: List<CustomHeader> = this.customHeaders,
         builtIn: Boolean = this.builtIn,
+        useAllUpstreamModels: Boolean = this.useAllUpstreamModels,
         description: @Composable (() -> Unit) = this.description,
         shortDescription: @Composable (() -> Unit) = this.shortDescription,
     ): ProviderSetting
@@ -95,6 +97,7 @@ sealed class ProviderSetting {
         override val quotaQuery: QuotaQuery = QuotaQuery(),
         override val customHeaders: List<CustomHeader> = emptyList(),
         @Transient override val builtIn: Boolean = false,
+        override val useAllUpstreamModels: Boolean = false,
         @Transient override val description: @Composable (() -> Unit) = {},
         @Transient override val shortDescription: @Composable (() -> Unit) = {},
         override var apiKey: String = "",
@@ -113,6 +116,7 @@ sealed class ProviderSetting {
             models: List<Model>,
             customHeaders: List<CustomHeader>,
             builtIn: Boolean,
+            useAllUpstreamModels: Boolean,
             description: @Composable (() -> Unit),
             shortDescription: @Composable (() -> Unit),
         ): ProviderSetting {
@@ -123,6 +127,7 @@ sealed class ProviderSetting {
                 models = models,
                 customHeaders = customHeaders,
                 builtIn = builtIn,
+                useAllUpstreamModels = useAllUpstreamModels,
                 description = description,
                 shortDescription = shortDescription
             )
@@ -140,6 +145,7 @@ sealed class ProviderSetting {
             QuotaQuery(headers = listOf(CustomHeader("x-goog-api-key", "{{apiKey}}"))),
         override val customHeaders: List<CustomHeader> = emptyList(),
         @Transient override val builtIn: Boolean = false,
+        override val useAllUpstreamModels: Boolean = false,
         @Transient override val description: @Composable (() -> Unit) = {},
         @Transient override val shortDescription: @Composable (() -> Unit) = {},
         override var apiKey: String = "",
@@ -161,6 +167,7 @@ sealed class ProviderSetting {
             models: List<Model>,
             customHeaders: List<CustomHeader>,
             builtIn: Boolean,
+            useAllUpstreamModels: Boolean,
             description: @Composable (() -> Unit),
             shortDescription: @Composable (() -> Unit),
         ): ProviderSetting {
@@ -171,6 +178,7 @@ sealed class ProviderSetting {
                 models = models,
                 customHeaders = customHeaders,
                 builtIn = builtIn,
+                useAllUpstreamModels = useAllUpstreamModels,
                 description = description,
                 shortDescription = shortDescription,
             )
@@ -187,6 +195,7 @@ sealed class ProviderSetting {
         override val quotaQuery: QuotaQuery = QuotaQuery(headers = listOf(CustomHeader("x-api-key", "{{apiKey}}"))),
         override val customHeaders: List<CustomHeader> = emptyList(),
         @Transient override val builtIn: Boolean = false,
+        override val useAllUpstreamModels: Boolean = false,
         @Transient override val description: @Composable (() -> Unit) = {},
         @Transient override val shortDescription: @Composable (() -> Unit) = {},
         override var apiKey: String = "",
@@ -203,6 +212,7 @@ sealed class ProviderSetting {
             models: List<Model>,
             customHeaders: List<CustomHeader>,
             builtIn: Boolean,
+            useAllUpstreamModels: Boolean,
             description: @Composable (() -> Unit),
             shortDescription: @Composable (() -> Unit),
         ): ProviderSetting {
@@ -213,6 +223,7 @@ sealed class ProviderSetting {
                 models = models,
                 customHeaders = customHeaders,
                 builtIn = builtIn,
+                useAllUpstreamModels = useAllUpstreamModels,
                 description = description,
                 shortDescription = shortDescription,
             )
@@ -254,6 +265,7 @@ sealed class ProviderSetting {
         override val models: List<Model> = emptyList(),
         override val customHeaders: List<CustomHeader> = emptyList(),
         @Transient override val builtIn: Boolean = false,
+        override val useAllUpstreamModels: Boolean = false,
         @Transient override val description: @Composable (() -> Unit) = {},
         @Transient override val shortDescription: @Composable (() -> Unit) = {},
         override val credential: OAuthCredential? = null,
@@ -267,6 +279,7 @@ sealed class ProviderSetting {
             models: List<Model>,
             customHeaders: List<CustomHeader>,
             builtIn: Boolean,
+            useAllUpstreamModels: Boolean,
             description: @Composable (() -> Unit),
             shortDescription: @Composable (() -> Unit),
         ): ProviderSetting {
@@ -277,6 +290,7 @@ sealed class ProviderSetting {
                 models = models,
                 customHeaders = customHeaders,
                 builtIn = builtIn,
+                useAllUpstreamModels = useAllUpstreamModels,
                 description = description,
                 shortDescription = shortDescription,
             )
@@ -292,6 +306,7 @@ sealed class ProviderSetting {
         override val models: List<Model> = emptyList(),
         override val customHeaders: List<CustomHeader> = emptyList(),
         @Transient override val builtIn: Boolean = false,
+        override val useAllUpstreamModels: Boolean = false,
         @Transient override val description: @Composable (() -> Unit) = {},
         @Transient override val shortDescription: @Composable (() -> Unit) = {},
         override val credential: OAuthCredential? = null,
@@ -305,6 +320,7 @@ sealed class ProviderSetting {
             models: List<Model>,
             customHeaders: List<CustomHeader>,
             builtIn: Boolean,
+            useAllUpstreamModels: Boolean,
             description: @Composable (() -> Unit),
             shortDescription: @Composable (() -> Unit),
         ): ProviderSetting {
@@ -315,6 +331,7 @@ sealed class ProviderSetting {
                 models = models,
                 customHeaders = customHeaders,
                 builtIn = builtIn,
+                useAllUpstreamModels = useAllUpstreamModels,
                 description = description,
                 shortDescription = shortDescription,
             )

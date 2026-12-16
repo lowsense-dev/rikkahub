@@ -64,6 +64,7 @@ interface SearchService<T : SearchServiceOptions> {
                 is SearchServiceOptions.OllamaOptions -> OllamaSearchService
                 is SearchServiceOptions.PerplexityOptions -> PerplexitySearchService
                 is SearchServiceOptions.FirecrawlOptions -> FirecrawlSearchService
+                is SearchServiceOptions.FirecrawlSelfHostedOptions -> FirecrawlSelfHostedSearchService
                 is SearchServiceOptions.JinaOptions -> JinaSearchService
                 is SearchServiceOptions.BochaOptions -> BochaSearchService
                 is SearchServiceOptions.RikkaHubOptions -> RikkaHubSearchService
@@ -172,6 +173,7 @@ sealed class SearchServiceOptions {
             OllamaOptions::class to "Ollama",
             PerplexityOptions::class to "Perplexity",
             FirecrawlOptions::class to "Firecrawl",
+            FirecrawlSelfHostedOptions::class to "Firecrawl Self-hosted",
             JinaOptions::class to "Jina",
             BochaOptions::class to "博查",
             GrokOptions::class to "Grok",
@@ -197,6 +199,7 @@ sealed class SearchServiceOptions {
             OllamaOptions::class to { OllamaOptions() },
             PerplexityOptions::class to { PerplexityOptions() },
             FirecrawlOptions::class to { FirecrawlOptions() },
+            FirecrawlSelfHostedOptions::class to { FirecrawlSelfHostedOptions() },
             JinaOptions::class to { JinaOptions() },
             BochaOptions::class to { BochaOptions() },
             GrokOptions::class to { GrokOptions() },
@@ -298,6 +301,14 @@ sealed class SearchServiceOptions {
     @SerialName("firecrawl")
     data class FirecrawlOptions(
         override val id: Uuid = Uuid.random(),
+        val apiKey: String = "",
+    ) : SearchServiceOptions()
+
+    @Serializable
+    @SerialName("firecrawl_self_hosted")
+    data class FirecrawlSelfHostedOptions(
+        override val id: Uuid = Uuid.random(),
+        val url: String = "",
         val apiKey: String = "",
     ) : SearchServiceOptions()
 

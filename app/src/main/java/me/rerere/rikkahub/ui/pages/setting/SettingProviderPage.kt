@@ -39,6 +39,9 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SheetValue
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -52,6 +55,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -65,6 +69,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEachIndexed
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
 import me.rerere.ui.toast.ToastType
 import kotlin.uuid.Uuid
 import me.rerere.ai.provider.ProviderSetting
@@ -87,6 +92,7 @@ import me.rerere.rikkahub.ui.components.nav.BackButton
 import me.rerere.rikkahub.ui.components.ui.AutoAIIcon
 import me.rerere.rikkahub.ui.components.ui.ItemAction
 import me.rerere.rikkahub.ui.components.ui.ItemActionMenu
+import me.rerere.rikkahub.ui.components.ui.SwipeToDelete
 import me.rerere.rikkahub.ui.components.ui.Tag
 import me.rerere.rikkahub.ui.components.ui.TagType
 import me.rerere.rikkahub.ui.components.ui.cardGroupItemShape
@@ -106,9 +112,13 @@ import sh.calvin.reorderable.rememberReorderableLazyListState
 fun SettingProviderPage(vm: SettingVM = koinViewModel()) {
     val settings by vm.settings.collectAsStateWithLifecycle()
     val navController = LocalNavController.current
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     var searchQuery by remember { mutableStateOf("") }
     var deleteTarget by remember { mutableStateOf<ProviderSetting?>(null) }
+    val undoLabel = stringResource(R.string.history_page_undo)
     val lazyListState = rememberLazyListState()
     val reorderableState = rememberReorderableLazyListState(lazyListState) { from, to ->
         val newProviders = settings.providers.toMutableList().apply {
@@ -149,7 +159,34 @@ fun SettingProviderPage(vm: SettingVM = koinViewModel()) {
         }
     }
 
+    fun deleteProviderWithUndo(provider: ProviderSetting) {
+        val originalIndex = settings.providers.indexOfFirst { it.id == provider.id }.coerceAtLeast(0)
+        vm.updateSettings { latest ->
+            latest.copy(providers = latest.providers.filter { it.id != provider.id })
+        }
+        scope.launch {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            val result = snackbarHostState.showSnackbar(
+                message = context.getString(R.string.setting_provider_page_deleted, provider.name),
+                actionLabel = undoLabel,
+                withDismissAction = true,
+            )
+            if (result == SnackbarResult.ActionPerformed) {
+                vm.updateSettings { latest ->
+                    if (latest.providers.any { it.id == provider.id }) return@updateSettings latest
+                    val restored = latest.providers.toMutableList().apply {
+                        add(originalIndex.coerceIn(0, size), provider)
+                    }
+                    latest.copy(providers = restored)
+                }
+            }
+        }
+    }
+
     Scaffold(
+        snackbarHost = {
+            SnackbarHost(hostState = snackbarHostState)
+        },
         topBar = {
             LargeFlexibleTopAppBar(
                 title = {
@@ -229,18 +266,27 @@ fun SettingProviderPage(vm: SettingVM = koinViewModel()) {
                         state = reorderableState,
                         key = provider.id
                     ) { isDragging ->
-                        ProviderItem(
+                        SwipeToDelete(
+                            onDelete = { deleteProviderWithUndo(provider) },
+                            shape = RoundedCornerShape(20.dp),
+                            enabled = !isDragging,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .then(longPressReorder(isDragging, enabled = searchQuery.isBlank())),
-                            provider = provider,
-                            onClick = {
-                                navController.navigate(Screen.SettingProviderDetail(providerId = provider.id.toString()))
-                            },
-                            onDelete = {
-                                deleteTarget = provider
-                            }
-                        )
+                                .animateItem(),
+                        ) {
+                            ProviderItem(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .then(longPressReorder(isDragging, enabled = searchQuery.isBlank())),
+                                provider = provider,
+                                onClick = {
+                                    navController.navigate(Screen.SettingProviderDetail(providerId = provider.id.toString()))
+                                },
+                                onDelete = {
+                                    deleteTarget = provider
+                                }
+                            )
+                        }
                     }
                 }
             }
@@ -716,6 +762,11 @@ private fun ProviderItem(
                             )
                         )
                     }
+                    if (provider.useAllUpstreamModels) {
+                        Tag(type = TagType.INFO) {
+                            Text(stringResource(R.string.setting_provider_page_upstream_auto_tag))
+                        }
+                    }
                     if (provider.name == "AiHubMix") {
                         Tag(type = TagType.INFO) {
                             Text("10% 优惠")
@@ -729,7 +780,6 @@ private fun ProviderItem(
                         text = stringResource(R.string.delete),
                         icon = HugeIcons.Delete01,
                         destructive = true,
-                        enabled = !provider.builtIn,
                         onClick = onDelete,
                     ),
                 )

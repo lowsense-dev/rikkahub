@@ -60,6 +60,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -109,7 +110,9 @@ import me.rerere.hugeicons.stroke.Share01
 import me.rerere.hugeicons.stroke.Tick01
 import me.rerere.hugeicons.stroke.Tools
 import me.rerere.rikkahub.R
+import me.rerere.rikkahub.data.ai.UpstreamModelSyncManager
 import me.rerere.rikkahub.data.ai.account.preserveCredential
+import me.rerere.rikkahub.data.ai.mergeUpstreamModels
 import me.rerere.rikkahub.ui.components.ai.ExtensionEmptyState
 import me.rerere.rikkahub.ui.components.ai.ModelAbilityTag
 import me.rerere.rikkahub.ui.components.ai.ModelModalityTag
@@ -133,6 +136,7 @@ import me.rerere.rikkahub.ui.components.ui.TagType
 import me.rerere.rikkahub.ui.components.ui.cardGroupItemShape
 import me.rerere.rikkahub.ui.components.ui.longPressReorder
 import me.rerere.rikkahub.ui.components.ui.rememberShareSheetState
+import me.rerere.rikkahub.ui.components.ui.switchItem
 import me.rerere.rikkahub.ui.context.LocalNavController
 import me.rerere.rikkahub.ui.context.LocalToaster
 import me.rerere.rikkahub.ui.hooks.useEditState
@@ -184,6 +188,14 @@ fun SettingProviderDetailPage(id: Uuid, vm: SettingVM = koinViewModel()) {
     val pager = rememberPagerState { ProviderDetailTab.entries.size }
     val toaster = LocalToaster.current
     val context = LocalContext.current
+    val upstreamSyncManager = koinInject<UpstreamModelSyncManager>()
+    val providerConfigKey = remember(provider) { provider.copyProvider(models = emptyList()) }
+    var forceSyncToken by remember { mutableIntStateOf(0) }
+    LaunchedEffect(providerConfigKey, forceSyncToken) {
+        if (forceSyncToken > 0 && provider.useAllUpstreamModels) {
+            upstreamSyncManager.syncProvider(provider.id, force = true)
+        }
+    }
 
     val onEdit = { newProvider: ProviderSetting ->
         vm.updateSettings { latest ->
@@ -264,6 +276,9 @@ fun SettingProviderDetailPage(id: Uuid, vm: SettingVM = koinViewModel()) {
                             provider = provider,
                             onEdit = {
                                 onEdit(it)
+                                if (it.useAllUpstreamModels) {
+                                    forceSyncToken++
+                                }
                                 toaster.show(
                                     context.getString(R.string.setting_provider_page_save_success),
                                     type = ToastType.Success
@@ -278,7 +293,8 @@ fun SettingProviderDetailPage(id: Uuid, vm: SettingVM = koinViewModel()) {
                     ProviderDetailTab.MODELS -> {
                         SettingProviderModelPage(
                             provider = provider,
-                            onEdit = onEdit
+                            onEdit = onEdit,
+                            onRequestForceSync = { forceSyncToken++ },
                         )
                     }
 
@@ -369,14 +385,12 @@ private fun SettingProviderConfigPage(
                         Icon(HugeIcons.Connect, null)
                     }
 
-                    if (!internalProvider.builtIn) {
-                        IconButton(
-                            onClick = {
-                                showDeleteDialog = true
-                            },
-                        ) {
-                            Icon(HugeIcons.Delete01, stringResource(R.string.delete))
-                        }
+                    IconButton(
+                        onClick = {
+                            showDeleteDialog = true
+                        },
+                    ) {
+                        Icon(HugeIcons.Delete01, stringResource(R.string.delete))
                     }
                 },
             ) {
@@ -446,11 +460,13 @@ private fun SettingProviderConfigPage(
 @Composable
 private fun SettingProviderModelPage(
     provider: ProviderSetting,
-    onEdit: (ProviderSetting) -> Unit
+    onEdit: (ProviderSetting) -> Unit,
+    onRequestForceSync: () -> Unit,
 ) {
     ModelList(
         providerSetting = provider,
-        onUpdateProvider = onEdit
+        onUpdateProvider = onEdit,
+        onRequestForceSync = onRequestForceSync,
     )
 }
 
@@ -479,13 +495,19 @@ private fun SettingProviderAdvancedPage(
 @Composable
 private fun ModelList(
     providerSetting: ProviderSetting,
-    onUpdateProvider: (ProviderSetting) -> Unit
+    onUpdateProvider: (ProviderSetting) -> Unit,
+    onRequestForceSync: () -> Unit,
 ) {
     val providerManager = koinInject<ProviderManager>()
+    val upstreamSyncManager = koinInject<UpstreamModelSyncManager>()
+    val scope = rememberCoroutineScope()
+    val syncStates by upstreamSyncManager.syncStates.collectAsStateWithLifecycle()
+    val syncState = syncStates[providerSetting.id]
     // 增删、排序已添加的模型不影响远端列表，去掉 models 再作为 key，避免每次编辑都重新请求
     val listKey = remember(providerSetting) { providerSetting.copyProvider(models = emptyList()) }
     var refreshCount by remember { mutableIntStateOf(0) }
-    val remoteModels by produceState(RemoteModels(), listKey, refreshCount) {
+    val remoteModels by produceState(RemoteModels(), listKey, refreshCount, providerSetting.useAllUpstreamModels) {
+        if (providerSetting.useAllUpstreamModels) return@produceState
         value = value.copy(loading = true, error = null)
         value = try {
             val models = providerManager.getProviderByType(listKey)
@@ -500,6 +522,11 @@ private fun ModelList(
             value.copy(loading = false, error = e)
         }
     }
+    LaunchedEffect(listKey, providerSetting.useAllUpstreamModels) {
+        if (providerSetting.useAllUpstreamModels) {
+            upstreamSyncManager.syncProvider(providerSetting.id, force = false)
+        }
+    }
     var expanded by rememberSaveable { mutableStateOf(true) }
     val lazyListState = rememberLazyListState()
     val reorderableLazyListState = rememberReorderableLazyListState(lazyListState) { from, to ->
@@ -507,42 +534,110 @@ private fun ModelList(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        if (providerSetting.models.isEmpty()) {
-            ExtensionEmptyState(
-                message = stringResource(R.string.setting_provider_page_no_models),
-                description = stringResource(R.string.setting_provider_page_add_models_hint),
-                icon = HugeIcons.Package01,
-            )
-        } else {
-            LazyColumn(
+        Column(modifier = Modifier.fillMaxSize()) {
+            CardGroup(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .floatingToolbarVerticalNestedScroll(
-                        expanded = expanded,
-                        onExpand = { expanded = true },
-                        onCollapse = { expanded = false },
-                    ),
-                contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 128.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                state = lazyListState
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
             ) {
-                items(providerSetting.models, key = { it.id }) { item ->
-                    ReorderableItem(
-                        state = reorderableLazyListState,
-                        key = item.id
-                    ) { isDragging ->
-                        ModelCard(
-                            model = item,
-                            onDelete = {
-                                onUpdateProvider(providerSetting.delModel(item))
-                            },
-                            onEdit = { editedModel ->
-                                onUpdateProvider(providerSetting.editModel(editedModel))
-                            },
-                            parentProvider = providerSetting,
-                            modifier = longPressReorder(isDragging),
+                switchItem(
+                    checked = providerSetting.useAllUpstreamModels,
+                    onCheckedChange = { enabled ->
+                        if (enabled) {
+                            if (remoteModels.models.isNotEmpty() && remoteModels.error == null) {
+                                onUpdateProvider(
+                                    providerSetting.copyProvider(
+                                        useAllUpstreamModels = true,
+                                        models = mergeUpstreamModels(providerSetting.models, remoteModels.models),
+                                    )
+                                )
+                            } else {
+                                onUpdateProvider(providerSetting.copyProvider(useAllUpstreamModels = true))
+                                onRequestForceSync()
+                            }
+                        } else {
+                            onUpdateProvider(providerSetting.copyProvider(useAllUpstreamModels = false))
+                        }
+                    },
+                    headlineContent = { Text(stringResource(R.string.setting_provider_page_use_all_upstream_models)) },
+                    supportingContent = { Text(stringResource(R.string.setting_provider_page_use_all_upstream_models_desc)) },
+                )
+            }
+
+            if (providerSetting.useAllUpstreamModels && syncState?.syncing == true) {
+                LinearWavyProgressIndicator(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 4.dp)
+                )
+            }
+
+            if (providerSetting.useAllUpstreamModels) {
+                syncState?.error?.let { error ->
+                    Surface(
+                        shape = MaterialTheme.shapes.large,
+                        color = MaterialTheme.colorScheme.errorContainer,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 4.dp),
+                    ) {
+                        Text(
+                            text = error,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            maxLines = 4,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(12.dp),
                         )
+                    }
+                }
+            }
+
+            if (providerSetting.models.isEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                ) {
+                    ExtensionEmptyState(
+                        message = stringResource(R.string.setting_provider_page_no_models),
+                        description = stringResource(R.string.setting_provider_page_add_models_hint),
+                        icon = HugeIcons.Package01,
+                    )
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .floatingToolbarVerticalNestedScroll(
+                            expanded = expanded,
+                            onExpand = { expanded = true },
+                            onCollapse = { expanded = false },
+                        ),
+                    contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 128.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    state = lazyListState
+                ) {
+                    items(providerSetting.models, key = { it.id }) { item ->
+                        ReorderableItem(
+                            state = reorderableLazyListState,
+                            key = item.id
+                        ) { isDragging ->
+                            ModelCard(
+                                model = item,
+                                onDelete = {
+                                    onUpdateProvider(providerSetting.delModel(item))
+                                },
+                                onEdit = { editedModel ->
+                                    onUpdateProvider(providerSetting.editModel(editedModel))
+                                },
+                                parentProvider = providerSetting,
+                                allowDelete = !providerSetting.useAllUpstreamModels,
+                                modifier = longPressReorder(isDragging),
+                            )
+                        }
                     }
                 }
             }
@@ -554,20 +649,47 @@ private fun ModelList(
                 .align(Alignment.BottomCenter)
                 .offset(y = -ScreenOffset),
         ) {
-            AddModelButton(
-                remoteModels = remoteModels,
-                onRefresh = { refreshCount++ },
-                selectedModels = providerSetting.models,
-                onAddModel = {
-                    onUpdateProvider(providerSetting.addModel(it))
-                },
-                onRemoveModel = {
-                    onUpdateProvider(providerSetting.delModel(it))
-                },
-                expanded = expanded,
-                parentProvider = providerSetting,
-                onUpdateProvider = onUpdateProvider
-            )
+            if (providerSetting.useAllUpstreamModels) {
+                Button(
+                    onClick = {
+                        scope.launch {
+                            upstreamSyncManager.syncProvider(providerSetting.id, force = true)
+                        }
+                    },
+                    enabled = syncState?.syncing != true,
+                ) {
+                    Row(
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            HugeIcons.Refresh01,
+                            contentDescription = stringResource(R.string.setting_provider_page_sync_upstream_models),
+                        )
+                        AnimatedVisibility(expanded) {
+                            Row {
+                                Spacer(modifier = Modifier.size(8.dp))
+                                Text(stringResource(R.string.setting_provider_page_sync_upstream_models))
+                            }
+                        }
+                    }
+                }
+            } else {
+                AddModelButton(
+                    remoteModels = remoteModels,
+                    onRefresh = { refreshCount++ },
+                    selectedModels = providerSetting.models,
+                    onAddModel = {
+                        onUpdateProvider(providerSetting.addModel(it))
+                    },
+                    onRemoveModel = {
+                        onUpdateProvider(providerSetting.delModel(it))
+                    },
+                    expanded = expanded,
+                    parentProvider = providerSetting,
+                    onUpdateProvider = onUpdateProvider
+                )
+            }
         }
     }
 }
@@ -1276,7 +1398,8 @@ private fun ModelCard(
     modifier: Modifier = Modifier,
     onDelete: () -> Unit,
     onEdit: (Model) -> Unit,
-    parentProvider: ProviderSetting
+    parentProvider: ProviderSetting,
+    allowDelete: Boolean = true,
 ) {
     val dialogState = useEditState<Model> {
         onEdit(it.copy(displayName = it.displayName.trim()))
@@ -1416,16 +1539,18 @@ private fun ModelCard(
                 }
             }
 
-            ItemActionMenu(
-                actions = listOf(
-                    ItemAction(
-                        text = stringResource(R.string.delete),
-                        icon = HugeIcons.Delete01,
-                        destructive = true,
-                        onClick = { showDeleteDialog = true },
-                    ),
+            if (allowDelete) {
+                ItemActionMenu(
+                    actions = listOf(
+                        ItemAction(
+                            text = stringResource(R.string.delete),
+                            icon = HugeIcons.Delete01,
+                            destructive = true,
+                            onClick = { showDeleteDialog = true },
+                        ),
+                    )
                 )
-            )
+            }
         }
     }
 

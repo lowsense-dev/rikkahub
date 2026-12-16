@@ -9,6 +9,7 @@ import me.rerere.ai.provider.CustomHeader
 import me.rerere.ai.ui.UIMessage
 import me.rerere.ai.ui.UIMessagePart
 import me.rerere.rikkahub.data.ai.tools.local.LocalToolOption
+import me.rerere.rikkahub.data.datastore.DEFAULT_ASSISTANTS
 import me.rerere.rikkahub.utils.SimpleCache
 import java.util.concurrent.TimeUnit
 import kotlin.uuid.Uuid
@@ -52,7 +53,16 @@ data class Assistant(
     val enableTimeReminder: Boolean = false, // 时间间隔提醒注入
     val timeReminderIntervalMinutes: Int = 60, // 时间提醒间隔（分钟，至少 1 分钟）
     val allowConversationSystemPrompt: Boolean = false, // 允许对话单独重写 system prompt
+    val initialSystemPrompt: String? = null, // 初始系统提示词，用于重置
 )
+
+fun Assistant.resolvedInitialSystemPrompt(
+    defaultAssistants: List<Assistant> = DEFAULT_ASSISTANTS,
+): String {
+    initialSystemPrompt?.let { return it }
+    defaultAssistants.find { it.id == id }?.let { return it.systemPrompt }
+    return ""
+}
 
 @Serializable
 data class QuickMessage(

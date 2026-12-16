@@ -1969,4 +1969,13 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="media_creation_page_add_reference_image">添加参考图片</string>
   <string name="setting_provider_page_remove_provider_override">移除提供商重写</string>
   <string name="error_card_copy_message">复制错误消息</string>
+  <string name="assistant_page_reset_system_prompt">重置为初始提示词</string>
+  <string name="assistant_page_reset_system_prompt_confirm">确定要将系统提示词重置为初始内容吗？</string>
+  <string name="assistant_page_reset_system_prompt_success">已重置系统提示词</string>
+  <string name="setting_provider_page_deleted">已删除提供商：%s</string>
+  <string name="setting_provider_page_use_all_upstream_models">使用全部上游模型</string>
+  <string name="setting_provider_page_use_all_upstream_models_desc">自动同步并使用提供商返回的全部模型，无需手动添加或切换</string>
+  <string name="setting_provider_page_sync_upstream_models">同步模型</string>
+  <string name="setting_provider_page_upstream_auto_tag">全部上游</string>
+  <string name="search_detail_api_key_optional_placeholder">自托管实例可选</string>
 </resources>

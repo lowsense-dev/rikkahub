@@ -6,6 +6,7 @@ import com.google.firebase.crashlytics.crashlytics
 import kotlinx.serialization.json.Json
 import me.rerere.rikkahub.AppScope
 import me.rerere.rikkahub.data.ai.ChatRequestFactory
+import me.rerere.rikkahub.data.ai.UpstreamModelSyncManager
 import me.rerere.rikkahub.data.ai.tools.ChatToolFactory
 import me.rerere.rikkahub.data.ai.tools.local.LocalTools
 import me.rerere.rikkahub.data.event.AppEventBus
@@ -167,6 +168,14 @@ val appModule = module {
             manager = get(),
             remoteFileStore = get(),
             okHttpClient = get(),
+        )
+    }
+
+    single(createdAtStart = true) {
+        UpstreamModelSyncManager(
+            providerManager = get(),
+            settingsStore = get(),
+            appScope = get(),
         )
     }
 

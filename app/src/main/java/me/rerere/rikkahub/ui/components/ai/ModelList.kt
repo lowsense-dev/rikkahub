@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
@@ -78,11 +79,14 @@ import me.rerere.hugeicons.stroke.Cancel01
 import me.rerere.hugeicons.stroke.DragDropHorizontal
 import me.rerere.hugeicons.stroke.Favourite
 import me.rerere.hugeicons.stroke.Image03
+import me.rerere.hugeicons.stroke.Refresh01
 import me.rerere.hugeicons.stroke.Search01
 import me.rerere.hugeicons.stroke.Text
 import me.rerere.hugeicons.stroke.Tools
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.Screen
+import me.rerere.rikkahub.data.ai.UpstreamModelSyncManager
+import me.rerere.rikkahub.data.ai.UpstreamSyncState
 import me.rerere.rikkahub.data.datastore.SettingsStore
 import me.rerere.rikkahub.data.datastore.findModelById
 import me.rerere.rikkahub.data.datastore.findProvider
@@ -324,6 +328,19 @@ fun ModelListSheet(
     if (!state.visible) return
 
     val coroutineScope = rememberCoroutineScope()
+    val upstreamSyncManager = koinInject<UpstreamModelSyncManager>()
+    val syncStates by upstreamSyncManager.syncStates.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) {
+        upstreamSyncManager.syncAllEnabled(force = false)
+    }
+    val sheetProviders = remember(state.providers, state.type, syncStates) {
+        state.providers.fastFilter { provider ->
+            provider.enabled && (
+                provider.models.fastAny { model -> model.type == state.type } ||
+                    (provider.useAllUpstreamModels && syncStates[provider.id]?.syncing == true)
+                )
+        }
+    }
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
@@ -351,8 +368,14 @@ fun ModelListSheet(
         ) {
             ModelList(
                 currentModel = state.modelId,
-                providers = state.filteredProviders,
+                providers = sheetProviders,
                 modelType = state.type,
+                syncStates = syncStates,
+                onSyncProvider = { providerId ->
+                    coroutineScope.launch {
+                        upstreamSyncManager.syncProvider(providerId, force = true)
+                    }
+                },
                 onSelect = {
                     onSelect(it)
                     dismiss()
@@ -370,6 +393,8 @@ private fun ColumnScope.ModelList(
     currentModel: Uuid? = null,
     providers: List<ProviderSetting>,
     modelType: ModelType,
+    syncStates: Map<Uuid, UpstreamSyncState> = emptyMap(),
+    onSyncProvider: (Uuid) -> Unit = {},
     onSelect: (Model) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -656,6 +681,29 @@ private fun ColumnScope.ModelList(
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
+
+                    if (providerSetting.useAllUpstreamModels) {
+                        val syncing = syncStates[providerSetting.id]?.syncing == true
+                        if (syncing) {
+                            CircularProgressIndicator(
+                                modifier = Modifier
+                                    .padding(start = 6.dp)
+                                    .size(14.dp),
+                                strokeWidth = 2.dp,
+                            )
+                        } else {
+                            Icon(
+                                imageVector = HugeIcons.Refresh01,
+                                contentDescription = stringResource(R.string.setting_provider_page_sync_upstream_models),
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier
+                                    .padding(start = 6.dp)
+                                    .size(16.dp)
+                                    .clip(CircleShape)
+                                    .clickable { onSyncProvider(providerSetting.id) },
+                            )
+                        }
+                    }
                 }
             }
 

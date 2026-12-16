@@ -1967,4 +1967,13 @@
   <string name="media_creation_page_add_reference_image">Add reference image</string>
   <string name="setting_provider_page_remove_provider_override">Remove provider override</string>
   <string name="error_card_copy_message">Copy error message</string>
+  <string name="assistant_page_reset_system_prompt">Reset to initial</string>
+  <string name="assistant_page_reset_system_prompt_confirm">Reset the system prompt back to its initial content?</string>
+  <string name="assistant_page_reset_system_prompt_success">System prompt reset</string>
+  <string name="setting_provider_page_deleted">Provider deleted: %s</string>
+  <string name="setting_provider_page_use_all_upstream_models">Use all upstream models</string>
+  <string name="setting_provider_page_use_all_upstream_models_desc">Automatically sync and expose all models returned by the provider without manually adding or toggling them</string>
+  <string name="setting_provider_page_sync_upstream_models">Sync models</string>
+  <string name="setting_provider_page_upstream_auto_tag">All upstream</string>
+  <string name="search_detail_api_key_optional_placeholder">Optional for self-hosted instances</string>
 </resources>

@@ -32,6 +32,7 @@ class ProviderConfigureConvertToTest {
             models = listOf(model),
             quotaQuery = quotaQuery,
             customHeaders = listOf(CustomHeader("User-Agent", "test-agent")),
+            useAllUpstreamModels = true,
             apiKey = "sk-test",
             baseUrl = "https://api.openai.com/v1"
         )
@@ -46,6 +47,7 @@ class ProviderConfigureConvertToTest {
         assertEquals(original.models, google.models)
         assertEquals(original.quotaQuery, google.quotaQuery)
         assertEquals(original.customHeaders, google.customHeaders)
+        assertEquals(original.useAllUpstreamModels, google.useAllUpstreamModels)
         assertEquals(original.apiKey, google.apiKey)
         assertEquals("https://generativelanguage.googleapis.com/v1beta", google.baseUrl)
     }

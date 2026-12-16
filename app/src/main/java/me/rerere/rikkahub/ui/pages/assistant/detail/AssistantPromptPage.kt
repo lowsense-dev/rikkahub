@@ -1,9 +1,13 @@
 package me.rerere.rikkahub.ui.pages.assistant.detail
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.ArrowDown01
 import me.rerere.hugeicons.stroke.Delete01
 import me.rerere.hugeicons.stroke.Cancel01
+import me.rerere.hugeicons.stroke.FileImport
 import me.rerere.hugeicons.stroke.Refresh03
 import me.rerere.hugeicons.stroke.Tick01
 import androidx.compose.animation.animateContentSize
@@ -25,7 +29,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -34,6 +40,7 @@ import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -46,9 +53,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.key
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -74,6 +86,7 @@ import me.rerere.rikkahub.R
 import me.rerere.rikkahub.data.ai.transformers.DefaultPlaceholderProvider
 import me.rerere.rikkahub.data.ai.transformers.TemplateTransformer
 import me.rerere.rikkahub.data.ai.transformers.TransformerContext
+import me.rerere.rikkahub.data.datastore.DEFAULT_ASSISTANTS
 import me.rerere.rikkahub.data.datastore.Settings
 import me.rerere.rikkahub.data.model.Assistant
 import me.rerere.rikkahub.data.model.AssistantAffectScope
@@ -90,6 +103,7 @@ import me.rerere.rikkahub.ui.components.ui.TextArea
 import me.rerere.rikkahub.ui.components.ui.cardGroupItemShape
 import me.rerere.rikkahub.ui.components.ui.longPressReorder
 import me.rerere.rikkahub.ui.components.ui.switchItem
+import me.rerere.rikkahub.ui.context.LocalToaster
 import me.rerere.rikkahub.ui.theme.ChatFontProvider
 import me.rerere.rikkahub.ui.theme.CustomColors
 import me.rerere.rikkahub.ui.theme.JetbrainsMono
@@ -99,6 +113,7 @@ import me.rerere.rikkahub.utils.onError
 import me.rerere.rikkahub.utils.onSuccess
 import me.rerere.ui.components.RikkaConfirmDialog
 import me.rerere.ui.components.Select
+import me.rerere.ui.toast.ToastType
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import org.koin.core.parameter.parametersOf
@@ -149,7 +164,11 @@ private fun AssistantPromptContent(
     onUpdate: (Assistant) -> Unit
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val toaster = LocalToaster.current
     val templateTransformer = koinInject<TemplateTransformer>()
+    val currentAssistant by rememberUpdatedState(assistant)
+    val currentOnUpdate by rememberUpdatedState(onUpdate)
 
     Column(
         modifier = Modifier
@@ -167,16 +186,64 @@ private fun AssistantPromptContent(
                 // 不使用 rememberTextFieldState：它会把整段文本和撤销历史写进 saved state，
                 // 提示词过大时切后台会触发 TransactionTooLargeException。
                 // 内容已通过 onUpdate 持久化，无需再走 saved state。
-                val systemPromptValue = remember {
+                val systemPromptValue = remember(assistant.id) {
                     TextFieldState(initialText = assistant.systemPrompt)
                 }
-                LaunchedEffect(Unit) {
-                    snapshotFlow { systemPromptValue.text }.collect {
-                        onUpdate(
-                            assistant.copy(
-                                systemPrompt = it.toString()
-                            )
+                val fallbackInitialPrompt = remember(assistant.id) {
+                    if (assistant.initialSystemPrompt != null) {
+                        assistant.initialSystemPrompt
+                    } else {
+                        DEFAULT_ASSISTANTS.find { it.id == assistant.id }?.systemPrompt
+                            ?: assistant.systemPrompt
+                    }
+                }
+                val targetInitialPrompt = assistant.initialSystemPrompt ?: fallbackInitialPrompt
+                var showResetConfirmDialog by remember { mutableStateOf(false) }
+
+                fun applySystemPrompt(prompt: String, toastMessageRes: Int) {
+                    systemPromptValue.setTextAndPlaceCursorAtEnd(prompt)
+                    currentOnUpdate(
+                        currentAssistant.copy(
+                            systemPrompt = prompt,
+                            initialSystemPrompt = currentAssistant.initialSystemPrompt ?: fallbackInitialPrompt,
                         )
+                    )
+                    toaster.show(context.getString(toastMessageRes), type = ToastType.Success)
+                }
+
+                val promptFilePickerLauncher = rememberLauncherForActivityResult(
+                    contract = ActivityResultContracts.OpenDocument()
+                ) { uri: Uri? ->
+                    uri ?: return@rememberLauncherForActivityResult
+                    scope.launch {
+                        runCatching {
+                            withContext(Dispatchers.IO) {
+                                context.contentResolver.openInputStream(uri)
+                                    ?.bufferedReader(Charsets.UTF_8)
+                                    ?.use { it.readText() }
+                                    ?: error("Failed to read file")
+                            }
+                        }.onSuccess { content ->
+                            applySystemPrompt(content, R.string.text_area_import_success)
+                        }.onFailure { error ->
+                            toaster.show(
+                                error.message ?: context.getString(R.string.text_area_import_failed),
+                                type = ToastType.Error
+                            )
+                        }
+                    }
+                }
+
+                LaunchedEffect(assistant.id) {
+                    snapshotFlow { systemPromptValue.text.toString() }.collect { text ->
+                        if (text != currentAssistant.systemPrompt) {
+                            currentOnUpdate(
+                                currentAssistant.copy(
+                                    systemPrompt = text,
+                                    initialSystemPrompt = currentAssistant.initialSystemPrompt ?: fallbackInitialPrompt,
+                                )
+                            )
+                        }
                     }
                 }
 
@@ -184,8 +251,66 @@ private fun AssistantPromptContent(
                     state = systemPromptValue,
                     label = stringResource(R.string.assistant_page_system_prompt),
                     minLines = 5,
-                    maxLines = 10
+                    maxLines = 10,
+                    enableFileImport = false,
                 )
+
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    FilledTonalButton(
+                        onClick = {
+                            promptFilePickerLauncher.launch(arrayOf("*/*"))
+                        }
+                    ) {
+                        Icon(
+                            imageVector = HugeIcons.FileImport,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(stringResource(R.string.text_area_import_from_file))
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            if (systemPromptValue.text.isNotBlank()) {
+                                showResetConfirmDialog = true
+                            } else {
+                                applySystemPrompt(
+                                    targetInitialPrompt,
+                                    R.string.assistant_page_reset_system_prompt_success,
+                                )
+                            }
+                        },
+                        enabled = systemPromptValue.text.toString() != targetInitialPrompt,
+                    ) {
+                        Icon(
+                            imageVector = HugeIcons.Refresh03,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(stringResource(R.string.assistant_page_reset_system_prompt))
+                    }
+                }
+
+                RikkaConfirmDialog(
+                    show = showResetConfirmDialog,
+                    title = stringResource(R.string.assistant_page_reset_system_prompt),
+                    confirmText = stringResource(R.string.confirm),
+                    dismissText = stringResource(R.string.cancel),
+                    onConfirm = {
+                        showResetConfirmDialog = false
+                        applySystemPrompt(
+                            targetInitialPrompt,
+                            R.string.assistant_page_reset_system_prompt_success,
+                        )
+                    },
+                    onDismiss = { showResetConfirmDialog = false },
+                ) {
+                    Text(stringResource(R.string.assistant_page_reset_system_prompt_confirm))
+                }
 
                 Column(
                     verticalArrangement = Arrangement.spacedBy(6.dp)

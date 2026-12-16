@@ -35,6 +35,7 @@ fun SwipeToDelete(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
     shape: Shape = MaterialTheme.shapes.large,
+    enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit,
 ) {
     val dismissState = rememberSwipeToDismissBoxState(initialValue = SwipeToDismissBoxValue.Settled)
@@ -50,6 +51,7 @@ fun SwipeToDelete(
     SwipeToDismissBox(
         state = dismissState,
         enableDismissFromStartToEnd = false,
+        enableDismissFromEndToStart = enabled,
         modifier = modifier,
         backgroundContent = {
             Box(

@@ -205,6 +205,9 @@ private fun SearchServiceOptionsEditor(
         is SearchServiceOptions.FirecrawlOptions -> {
             FirecrawlOptions(options) { onUpdateOptions(it) }
         }
+        is SearchServiceOptions.FirecrawlSelfHostedOptions -> {
+            FirecrawlSelfHostedOptions(options) { onUpdateOptions(it) }
+        }
         is SearchServiceOptions.JinaOptions -> {
             JinaOptions(options) { onUpdateOptions(it) }
         }
@@ -810,6 +813,48 @@ internal fun FirecrawlOptions(
                 onUpdateOptions(options.copy(apiKey = it))
             },
             modifier = Modifier.fillMaxWidth()
+        )
+    }
+}
+
+@Composable
+internal fun FirecrawlSelfHostedOptions(
+    options: SearchServiceOptions.FirecrawlSelfHostedOptions,
+    onUpdateOptions: (SearchServiceOptions.FirecrawlSelfHostedOptions) -> Unit
+) {
+    FormItem(
+        label = {
+            Text(stringResource(R.string.search_detail_api_url))
+        }
+    ) {
+        OutlinedTextField(
+            value = options.url,
+            onValueChange = {
+                onUpdateOptions(options.copy(url = it.trim()))
+            },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            placeholder = {
+                Text("http://localhost:3002")
+            }
+        )
+    }
+
+    FormItem(
+        label = {
+            Text(stringResource(R.string.search_detail_api_key))
+        }
+    ) {
+        OutlinedTextField(
+            value = options.apiKey,
+            onValueChange = {
+                onUpdateOptions(options.copy(apiKey = it.trim()))
+            },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            placeholder = {
+                Text(stringResource(R.string.search_detail_api_key_optional_placeholder))
+            }
         )
     }
 }

@@ -7,8 +7,8 @@ import me.rerere.rikkahub.data.model.Assistant
 import me.rerere.tts.provider.TTSProviderSetting
 import kotlin.uuid.Uuid
 
-/** 所有提供商都还没有添加模型，视为尚未完成配置。 */
-fun Settings.isNotConfigured() = providers.all { it.models.isEmpty() }
+/** 所有提供商都还没有添加模型，且未启用全部上游模型同步，视为尚未完成配置。 */
+fun Settings.isNotConfigured() = providers.all { it.models.isEmpty() && !it.useAllUpstreamModels }
 
 /**
  * 按 ID 查找模型。

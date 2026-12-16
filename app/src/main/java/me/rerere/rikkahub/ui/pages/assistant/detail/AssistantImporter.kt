@@ -187,7 +187,8 @@ private class CharaCardV2Parser : TavernCardParser {
             name = name,
             presetMessages = if (firstMessage != null) listOf(UIMessage.assistant(firstMessage)) else emptyList(),
             systemPrompt = prompt,
-            background = background
+            background = background,
+            initialSystemPrompt = prompt,
         )
     }
 }
@@ -225,7 +226,8 @@ private class CharaCardV3Parser : TavernCardParser {
             name = name,
             presetMessages = if (firstMessage != null) listOf(UIMessage.assistant(firstMessage)) else emptyList(),
             systemPrompt = prompt,
-            background = background
+            background = background,
+            initialSystemPrompt = prompt,
         )
     }
 }
