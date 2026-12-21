@@ -46,9 +46,9 @@ class AssistantVM(
             var removed: Assistant? = null
             settingsStore.update { settings ->
                 val target = settings.assistants.find { it.id == assistant.id }
-                if (target == null || settings.assistants.size <= 1) return@update settings
+                if (target == null) return@update settings
                 removed = target
-                settings.copy(assistants = settings.assistants.filter { it.id != target.id })
+                settings.copy(assistants = settings.assistants.filter { it.id != target.id }.ifEmpty { listOf(Assistant()) })
             }
             // 只有真的删掉了才清理关联数据
             val target = removed ?: return@launch

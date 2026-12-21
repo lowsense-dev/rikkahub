@@ -11,7 +11,6 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import me.rerere.ai.provider.ProviderManager
 import me.rerere.common.http.AcceptLanguageBuilder
-import me.rerere.mediagen.provider.MediaGenerationManager
 import me.rerere.rikkahub.AppScope
 import me.rerere.rikkahub.BuildConfig
 import me.rerere.rikkahub.data.ai.AIRequestInterceptor
@@ -19,7 +18,6 @@ import me.rerere.rikkahub.data.ai.ConversationMetaGenerator
 import me.rerere.rikkahub.data.ai.MemoryConsolidationScheduler
 import me.rerere.rikkahub.data.ai.MemoryConsolidator
 import me.rerere.rikkahub.data.ai.RequestLoggingInterceptor
-import me.rerere.rikkahub.data.ai.TranslationHandler
 import me.rerere.rikkahub.data.ai.UsageRecorder
 import me.rerere.rikkahub.data.ai.account.ProviderAccountManager
 import me.rerere.rikkahub.data.ai.mcp.McpManager
@@ -102,10 +100,6 @@ val dataSourceModule = module {
     }
 
     single {
-        get<AppDatabase>().genMediaDao()
-    }
-
-    single {
         get<AppDatabase>().messageNodeDao()
     }
 
@@ -123,14 +117,6 @@ val dataSourceModule = module {
 
     single {
         get<AppDatabase>().folderDao()
-    }
-
-    single {
-        get<AppDatabase>().mediaCreationDao()
-    }
-
-    single {
-        get<AppDatabase>().translationHistoryDao()
     }
 
     single {
@@ -165,10 +151,6 @@ val dataSourceModule = module {
             keepAlive = memoryDreamKeepAlive(get<Context>()),
             isAppVisible = { ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) },
         )
-    }
-
-    single {
-        TranslationHandler(providerManager = get(), usageRecorder = get())
     }
 
     single {
@@ -313,10 +295,6 @@ val dataSourceModule = module {
             httpClient = get(),
             scope = get<AppScope>()
         )
-    }
-
-    single {
-        MediaGenerationManager(client = get())
     }
 
     single<Retrofit> {

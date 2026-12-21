@@ -504,12 +504,6 @@ private fun ChatPageContent(
                     inputState.exitEditing()
                     inputState.setMessageText(suggestion)
                 },
-                onTranslate = { message, locale ->
-                    vm.translateMessage(message, locale)
-                },
-                onClearTranslation = { message ->
-                    vm.clearTranslationField(message.id)
-                },
                 onJumpToMessage = { index ->
                     previewMode = false
                     scope.launch {

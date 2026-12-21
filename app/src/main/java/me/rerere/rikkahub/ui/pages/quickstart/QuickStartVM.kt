@@ -47,7 +47,6 @@ class QuickStartVM(
                 latest.copy(
                     chatModelId = model.id,
                     fastModelId = latest.fastModelId.takeIf { latest.findModelById(it) != null } ?: model.id,
-                    translateModeId = latest.translateModeId.takeIf { latest.findModelById(it) != null } ?: model.id,
                 )
             }
         }

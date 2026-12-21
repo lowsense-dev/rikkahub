@@ -505,7 +505,6 @@ private fun AssistantItem(
                         text = stringResource(R.string.assistant_page_delete),
                         icon = HugeIcons.Delete01,
                         destructive = true,
-                        enabled = settings.assistants.size > 1,
                         onClick = onDelete,
                     ),
                 )

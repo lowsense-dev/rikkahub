@@ -115,14 +115,9 @@ class SettingsStore internal constructor(
         val FAST_MODEL_REASONING_LEVEL = stringPreferencesKey("fast_model_reasoning_level")
         val MEMORY_MODEL = stringPreferencesKey("memory_model")
         val MEMORY_MODEL_REASONING_LEVEL = stringPreferencesKey("memory_model_reasoning_level")
-        val TRANSLATE_MODEL = stringPreferencesKey("translate_model")
         val ENABLE_SUGGESTION = booleanPreferencesKey("enable_suggestion")
-        val IMAGE_GENERATION_MODEL = stringPreferencesKey("image_generation_model")
         val ENABLE_AUTO_TITLE = booleanPreferencesKey("enable_auto_title")
         val TITLE_PROMPT = stringPreferencesKey("title_prompt")
-        val TRANSLATION_PROMPT = stringPreferencesKey("translation_prompt")
-        val TRANSLATE_THINKING_BUDGET = intPreferencesKey("translate_thinking_budget")
-        val TRANSLATE_TARGET_LANGUAGE = stringPreferencesKey("translate_target_language")
         val SUGGESTION_PROMPT = stringPreferencesKey("suggestion_prompt")
         val OCR_MODEL = stringPreferencesKey("ocr_model")
         val OCR_PROMPT = stringPreferencesKey("ocr_prompt")
@@ -155,7 +150,6 @@ class SettingsStore internal constructor(
         val UPLOAD_S3_CONFIG = stringPreferencesKey("upload_s3_config")
 
         // 媒体生成
-        val MEDIA_GENERATION_PROVIDERS = stringPreferencesKey("media_generation_providers")
 
         // TTS
         val TTS_PROVIDERS = stringPreferencesKey("tts_providers")

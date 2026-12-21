@@ -15,7 +15,6 @@ import me.rerere.rikkahub.service.BackgroundShellManager
 import me.rerere.rikkahub.service.ChatFloatingTracker
 import me.rerere.rikkahub.service.ChatNotificationManager
 import me.rerere.rikkahub.service.ChatService
-import me.rerere.rikkahub.service.MediaCreationService
 import me.rerere.rikkahub.ui.floating.ChatFloatingWindows
 import me.rerere.rikkahub.ui.pages.extensions.workspace.WorkspaceTerminalSessionManager
 import me.rerere.rikkahub.utils.EmojiData
@@ -61,12 +60,9 @@ val appModule = module {
         TTSManager(get())
     }
 
-    single {
-        Firebase.crashlytics
-    }
-
-    single {
-        Firebase.analytics
+    if (me.rerere.rikkahub.BuildConfig.HAS_FIREBASE) {
+        single { Firebase.crashlytics }
+        single { Firebase.analytics }
     }
 
     single {
@@ -149,25 +145,12 @@ val appModule = module {
             conversationRepo = get(),
             requestFactory = get(),
             memoryConsolidationScheduler = get(),
-            translationHandler = get(),
             metaGenerator = get(),
             mcpManager = get(),
             filesManager = get(),
             folderRepository = get(),
             backgroundShellManager = get(),
             draftStore = get(),
-        )
-    }
-
-    single {
-        MediaCreationService(
-            context = get(),
-            appScope = get(),
-            settingsStore = get(),
-            repository = get(),
-            manager = get(),
-            remoteFileStore = get(),
-            okHttpClient = get(),
         )
     }
 

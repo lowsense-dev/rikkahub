@@ -7,7 +7,6 @@ import kotlinx.serialization.descriptors.elementNames
 import me.rerere.ai.core.ReasoningLevel
 import me.rerere.ai.provider.ProviderSetting
 import me.rerere.asr.ASRProviderSetting
-import me.rerere.mediagen.provider.MediaGenerationProviderSetting
 import me.rerere.rikkahub.data.ai.mcp.McpServerConfig
 import me.rerere.rikkahub.data.model.Assistant
 import me.rerere.rikkahub.data.model.Lorebook
@@ -70,7 +69,6 @@ class SettingsFieldsTest {
 
         assertEquals(DEFAULT_AUTO_MODEL_ID, settings.chatModelId)
         assertEquals(DEFAULT_AUTO_MODEL_ID, settings.fastModelId)
-        assertEquals(DEFAULT_AUTO_MODEL_ID, settings.translateModeId)
         assertEquals(DEFAULT_MODE_INJECTIONS, settings.modeInjections)
         assertEquals(DEFAULT_ASSISTANT_ID, settings.assistantId)
         assertEquals(DEFAULT_SYSTEM_TTS_ID, settings.selectedTTSProviderId)
@@ -126,13 +124,8 @@ private val SAMPLE = Settings(
     fastModelReasoningLevel = ReasoningLevel.LOW,
     memoryModelId = id(6),
     memoryModelReasoningLevel = ReasoningLevel.HIGH,
-    imageGenerationModelId = id(3),
     enableAutoTitle = false,
     titlePrompt = "title",
-    translateModeId = id(4),
-    translatePrompt = "translate",
-    translateThinkingBudget = 1024,
-    translateTargetLanguage = "ja",
     enableSuggestion = false,
     suggestionPrompt = "suggestion",
     ocrModelId = id(5),
@@ -140,8 +133,8 @@ private val SAMPLE = Settings(
     enableAutoCompress = false,
     autoCompressThreshold = 0.9f,
     assistantId = id(20),
-    providers = listOf(ProviderSetting.OpenAI(id = id(31), name = "Provider")),
-    assistants = listOf(Assistant(id = id(20), name = "Assistant")),
+    providers = listOf(ProviderSetting.OpenAI(id = id(31), name = "Provider", useAllUpstreamModels = true)),
+    assistants = listOf(Assistant(id = id(20), name = "Assistant", initialSystemPrompt = "Original")),
     assistantTags = listOf(Tag(id = id(7), name = "tag")),
     searchServices = listOf(
         SearchServiceOptions.BingLocalOptions(id = id(21)),
@@ -153,7 +146,6 @@ private val SAMPLE = Settings(
     webDavConfig = WebDavConfig(url = "https://dav.example.com"),
     s3Config = S3Config(bucket = "backup"),
     uploadS3Config = S3Config(bucket = "upload"),
-    mediaGenerationProviders = listOf(MediaGenerationProviderSetting.OpenAI(id = id(9))),
     ttsProviders = DEFAULT_TTS_PROVIDERS + TTSProviderSetting.OpenAI(id = id(23), name = "TTS"),
     selectedTTSProviderId = id(10),
     defaultTTSPlaybackSpeed = 1.5f,
@@ -184,14 +176,9 @@ private val STORED_KEYS = setOf(
     "fast_model_reasoning_level",
     "memory_model",
     "memory_model_reasoning_level",
-    "translate_model",
     "enable_suggestion",
     "enable_auto_title",
-    "image_generation_model",
     "title_prompt",
-    "translation_prompt",
-    "translate_thinking_budget",
-    "translate_target_language",
     "suggestion_prompt",
     "ocr_model",
     "ocr_prompt",
@@ -208,7 +195,6 @@ private val STORED_KEYS = setOf(
     "webdav_config",
     "s3_config",
     "upload_s3_config",
-    "media_generation_providers",
     "tts_providers",
     "selected_tts_provider",
     "default_tts_playback_speed",
