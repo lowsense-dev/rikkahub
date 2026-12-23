@@ -82,8 +82,6 @@ import me.rerere.rikkahub.data.model.withoutConversationFields
 import me.rerere.rikkahub.data.model.withoutUnresumableToolCalls
 import me.rerere.rikkahub.data.repository.ConversationRepository
 import me.rerere.rikkahub.data.repository.FolderRepository
-import me.rerere.rikkahub.web.BadRequestException
-import me.rerere.rikkahub.web.NotFoundException
 import java.net.ConnectException
 import java.net.NoRouteToHostException
 import java.net.SocketTimeoutException
@@ -341,7 +339,7 @@ class ChatService(
         session.initialize(
             load = { loadConversation(conversationId) },
             create = {
-                if (!createIfMissing) throw NotFoundException("Conversation not found")
+                if (!createIfMissing) throw NoSuchElementException("Conversation not found")
                 newConversation(conversationId, newConversationAssistantId)
             },
         )
@@ -576,7 +574,7 @@ class ChatService(
                 // 通知来自已经开始过的会话；会话刚被删除时不能重新创建
                 session.initialize(
                     load = { loadConversation(conversationId) },
-                    create = { throw NotFoundException("Conversation not found") },
+                    create = { throw NoSuchElementException("Conversation not found") },
                 )
                 // 加载前不知道是否在等审批；审批后执行完工具，这一轮会自己取走通知
                 if (session.state.value.isAwaitingToolApproval) return@launchGenerationJob
@@ -587,7 +585,7 @@ class ChatService(
                 session.flush()
                 runTurn(session)
                 _generationDoneFlow.emit(conversationId)
-            } catch (e: NotFoundException) {
+            } catch (e: NoSuchElementException) {
                 Log.w(TAG, "sendQueuedNotices: conversation $conversationId not found, dropping notices")
                 session.inbox.takeNotices()
             } catch (e: Exception) {
@@ -1461,7 +1459,7 @@ class ChatService(
         val source = withLoadedSession(conversationId) { it.state.value }
         val existingTitles = conversationRepo.getTitlesOfAssistant(source.assistantId)
         val fork = source.fork(messageId, existingTitles, copyFile = ::copyChatFile)
-            ?: throw NotFoundException("Message not found")
+            ?: throw NoSuchElementException("Message not found")
         // 新会话直接落库，打开时再从数据库加载
         val forkConversation = conversationStore.prepareWrite()(fork)
         conversationRepo.insertConversation(forkConversation)
@@ -1479,9 +1477,9 @@ class ChatService(
     ) {
         mutate(conversationId) { conversation ->
             val targetNode = conversation.messageNodes.firstOrNull { it.id == nodeId }
-                ?: throw NotFoundException("Message node not found")
+                ?: throw NoSuchElementException("Message node not found")
             if (selectIndex !in targetNode.messages.indices) {
-                throw BadRequestException("Invalid selectIndex")
+                throw IllegalArgumentException("Invalid selectIndex")
             }
             if (targetNode.selectIndex == selectIndex) return@mutate conversation
             conversation.selectBranch(nodeId, selectIndex)
@@ -1501,7 +1499,7 @@ class ChatService(
     ) {
         mutate(conversationId) { conversation ->
             conversation.deleteMessage(messageId)
-                ?: if (failIfMissing) throw NotFoundException("Message not found") else conversation
+                ?: if (failIfMissing) throw NoSuchElementException("Message not found") else conversation
         }
     }
 
