@@ -12,7 +12,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.DropdownMenuGroup
@@ -20,6 +23,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
@@ -663,7 +667,10 @@ private fun TopBar(
                     showBackground = showCapsuleBackground,
                     modifier = Modifier.padding(start = 8.dp, end = 4.dp),
                 ) {
-                    IconButton(onClick = onBack) {
+                    IconButton(
+                        onClick = onBack,
+                        shapes = IconButtonDefaults.shapes(),
+                    ) {
                         Icon(HugeIcons.ArrowLeft01, stringResource(R.string.back))
                     }
                 }
@@ -677,7 +684,8 @@ private fun TopBar(
                     IconButton(
                         onClick = {
                             scope.launch { drawerState.open() }
-                        }
+                        },
+                        shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(HugeIcons.Menu03, stringResource(R.string.chat_page_open_conversation_list))
                     }
@@ -694,14 +702,15 @@ private fun TopBar(
                         toaster.show(editTitleWarning, type = ToastType.Warning)
                     }
                 },
+                shape = CircleShape,
                 color = Color.Transparent,
             ) {
-                Column {
+                Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)) {
                     val provider = chatModel?.findProvider(providers = settings.providers, checkOverwrite = false)
                     Text(
                         text = conversation.title.ifBlank { stringResource(R.string.chat_page_new_chat) },
                         maxLines = 1,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.titleMediumEmphasized,
                         overflow = TextOverflow.Ellipsis,
                     )
                     if (chatModel != null && provider != null) {
@@ -709,10 +718,8 @@ private fun TopBar(
                             text = "${assistant.name.ifBlank { stringResource(R.string.assistant_page_default_assistant) }} / ${chatModel.displayName} (${provider.name})",
                             overflow = TextOverflow.Ellipsis,
                             maxLines = 1,
-                            color = LocalContentColor.current.copy(0.65f),
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontSize = 8.sp,
-                            )
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelSmall,
                         )
                     }
                 }
@@ -728,7 +735,8 @@ private fun TopBar(
                 IconButton(
                     onClick = {
                         onNewChat()
-                    }
+                    },
+                    shapes = IconButtonDefaults.shapes(),
                 ) {
                     Icon(HugeIcons.MessageAdd01, stringResource(R.string.chat_page_new_conversation))
                 }
@@ -746,8 +754,12 @@ private fun TopBar(
             onDismissRequest = {
                 titleState.dismiss()
             },
+            shape = MaterialTheme.shapes.extraLarge,
             title = {
-                Text(stringResource(R.string.chat_page_edit_title))
+                Text(
+                    text = stringResource(R.string.chat_page_edit_title),
+                    style = MaterialTheme.typography.headlineSmallEmphasized,
+                )
             },
             text = {
                 OutlinedTextField(
@@ -758,10 +770,11 @@ private fun TopBar(
                 )
             },
             confirmButton = {
-                TextButton(
+                Button(
                     onClick = {
                         titleState.confirm()
-                    }
+                    },
+                    shapes = ButtonDefaults.shapes(),
                 ) {
                     Text(stringResource(R.string.chat_page_save))
                 }
@@ -770,7 +783,8 @@ private fun TopBar(
                 TextButton(
                     onClick = {
                         titleState.dismiss()
-                    }
+                    },
+                    shapes = ButtonDefaults.shapes(),
                 ) {
                     Text(stringResource(R.string.chat_page_cancel))
                 }
@@ -817,7 +831,10 @@ private fun ChatPageMenu(
     }
 
     Box {
-        IconButton(onClick = { expanded = true }) {
+        IconButton(
+            onClick = { expanded = true },
+            shapes = IconButtonDefaults.shapes(),
+        ) {
             Icon(HugeIcons.MoreVertical, stringResource(R.string.more_options))
         }
         DropdownMenuPopup(

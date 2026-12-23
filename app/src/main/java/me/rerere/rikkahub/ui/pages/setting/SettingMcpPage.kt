@@ -24,7 +24,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeFlexibleTopAppBar
@@ -265,19 +265,17 @@ private fun McpServerItem(
         ) {
             when (status) {
                 McpStatus.Idle -> Icon(HugeIcons.MessageBlocked, null)
-                McpStatus.Connecting -> CircularProgressIndicator(
-                    modifier = Modifier.size(
-                        24.dp
-                    )
+                McpStatus.Connecting -> LoadingIndicator(
+                    modifier = Modifier.size(24.dp)
                 )
 
                 McpStatus.Connected -> Icon(HugeIcons.McpServer, null)
-                is McpStatus.Reconnecting -> CircularProgressIndicator(
+                is McpStatus.Reconnecting -> LoadingIndicator(
                     modifier = Modifier.size(24.dp)
                 )
                 is McpStatus.Error -> Icon(HugeIcons.AlertCircle, null)
                 McpStatus.NeedsAuthorization -> Icon(HugeIcons.AlertCircle, null)
-                McpStatus.Authorizing -> CircularProgressIndicator(
+                McpStatus.Authorizing -> LoadingIndicator(
                     modifier = Modifier.size(24.dp)
                 )
             }

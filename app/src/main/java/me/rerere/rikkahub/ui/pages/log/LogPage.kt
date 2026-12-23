@@ -19,17 +19,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.Switch
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -48,7 +48,9 @@ import me.rerere.common.android.LogEntry
 import me.rerere.common.android.Logging
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.ui.components.nav.BackButton
+import me.rerere.rikkahub.ui.components.ui.CardGroup
 import me.rerere.rikkahub.ui.components.ui.JsonTree
+import me.rerere.rikkahub.ui.components.ui.switchItem
 import me.rerere.rikkahub.ui.theme.CustomColors
 import me.rerere.rikkahub.ui.theme.JetbrainsMono
 import me.rerere.rikkahub.utils.JsonInstantPretty
@@ -72,7 +74,8 @@ fun LogPage() {
                         onClick = {
                             Logging.clear()
                             logs = Logging.getRecentLogs()
-                        }
+                        },
+                        shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(HugeIcons.Delete01, null)
                     }
@@ -152,32 +155,15 @@ private fun RequestLoggingSwitchCard(
     enabled: Boolean,
     onEnabledChange: (Boolean) -> Unit
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CustomColors.cardColorsOnSurfaceContainer,
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween
+    CardGroup(modifier = Modifier.fillMaxWidth()) {
+        switchItem(
+            checked = enabled,
+            onCheckedChange = onEnabledChange,
+            supportingContent = {
+                Text(stringResource(R.string.log_page_record_requests_desc))
+            },
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.log_page_record_requests),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = stringResource(R.string.log_page_record_requests_desc),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Switch(
-                checked = enabled,
-                onCheckedChange = onEnabledChange
-            )
+            Text(stringResource(R.string.log_page_record_requests))
         }
     }
 }
@@ -190,6 +176,7 @@ private fun RequestLogCard(log: LogEntry.RequestLog, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
+        shape = MaterialTheme.shapes.large,
         colors = CustomColors.cardColorsOnSurfaceContainer,
     ) {
         Column(
@@ -307,90 +294,112 @@ private fun RequestLogDetail(log: LogEntry.RequestLog) {
 
             if (log.requestHeaders.isNotEmpty()) {
                 item {
-                    HorizontalDivider()
-                    Text(
-                        text = "Request Headers",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(top = 8.dp)
-                    )
-                }
-                log.requestHeaders.forEach { (key, value) ->
-                    item {
-                        HeaderItem(key, value)
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        shape = MaterialTheme.shapes.large,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Text(
+                                text = "Request Headers",
+                                style = MaterialTheme.typography.titleSmallEmphasized,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                            log.requestHeaders.forEach { (key, value) ->
+                                HeaderItem(key, value)
+                            }
+                        }
                     }
                 }
             }
 
             log.requestBody?.let { body ->
                 item {
-                    HorizontalDivider()
-                    Row(
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        shape = MaterialTheme.shapes.large,
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(
-                            text = "Request Body",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(top = 8.dp)
-                        )
-                        IconButton(
-                            onClick = {
-                                scope.launch {
-                                    try {
-                                        clipboard.setClipEntry(
-                                            ClipEntry(ClipData.newPlainText("Request Body", body))
-                                        )
-                                    } catch (e: RuntimeException) {
-                                        // 内容过大时 Binder 会抛出 TransactionTooLargeException (被包装为 RuntimeException)
-                                        Toast.makeText(
-                                            context,
-                                            "Copy failed: content too large for clipboard",
-                                            Toast.LENGTH_SHORT
-                                        ).show()
-                                    }
+                        Column(modifier = Modifier.padding(14.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = "Request Body",
+                                    style = MaterialTheme.typography.titleSmallEmphasized,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.padding(top = 8.dp)
+                                )
+                                IconButton(
+                                    onClick = {
+                                        scope.launch {
+                                            try {
+                                                clipboard.setClipEntry(
+                                                    ClipEntry(ClipData.newPlainText("Request Body", body))
+                                                )
+                                            } catch (e: RuntimeException) {
+                                                // 内容过大时 Binder 会抛出 TransactionTooLargeException (被包装为 RuntimeException)
+                                                Toast.makeText(
+                                                    context,
+                                                    "Copy failed: content too large for clipboard",
+                                                    Toast.LENGTH_SHORT
+                                                ).show()
+                                            }
+                                        }
+                                    },
+                                    shapes = IconButtonDefaults.shapes(),
+                                ) {
+                                    Icon(
+                                        imageVector = HugeIcons.Copy01,
+                                        contentDescription = stringResource(R.string.copy)
+                                    )
                                 }
                             }
-                        ) {
-                            Icon(
-                                imageVector = HugeIcons.Copy01,
-                                contentDescription = stringResource(R.string.copy)
-                            )
+                            val jsonElement = remember(body) {
+                                runCatching { JsonInstantPretty.parseToJsonElement(body) }.getOrNull()
+                            }
+                            if (jsonElement != null) {
+                                JsonTree(
+                                    json = jsonElement,
+                                    modifier = Modifier.padding(top = 4.dp),
+                                    initialExpandLevel = 2
+                                )
+                            } else {
+                                Text(
+                                    text = body,
+                                    fontFamily = JetbrainsMono,
+                                    modifier = Modifier.padding(top = 4.dp)
+                                )
+                            }
                         }
-                    }
-                    val jsonElement = remember(body) {
-                        runCatching { JsonInstantPretty.parseToJsonElement(body) }.getOrNull()
-                    }
-                    if (jsonElement != null) {
-                        JsonTree(
-                            json = jsonElement,
-                            modifier = Modifier.padding(top = 4.dp),
-                            initialExpandLevel = 2
-                        )
-                    } else {
-                        Text(
-                            text = body,
-                            fontFamily = JetbrainsMono,
-                            modifier = Modifier.padding(top = 4.dp)
-                        )
                     }
                 }
             }
 
             if (log.responseHeaders.isNotEmpty()) {
                 item {
-                    HorizontalDivider()
-                    Text(
-                        text = "Response Headers",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(top = 8.dp)
-                    )
-                }
-                log.responseHeaders.forEach { (key, value) ->
-                    item {
-                        HeaderItem(key, value)
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        shape = MaterialTheme.shapes.large,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Text(
+                                text = "Response Headers",
+                                style = MaterialTheme.typography.titleSmallEmphasized,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                            log.responseHeaders.forEach { (key, value) ->
+                                HeaderItem(key, value)
+                            }
+                        }
                     }
                 }
             }

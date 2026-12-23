@@ -109,21 +109,33 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
             onDismissRequest = {
                 vm.updateSettings { it.copy(sponsorAlertDismissedAt = launchCount) }
             },
+            shape = MaterialTheme.shapes.extraLarge,
             icon = { Icon(HugeIcons.WavingHand01, null) },
-            title = { Text(stringResource(R.string.setting_page_sponsor_alert_title)) },
+            title = {
+                Text(
+                    text = stringResource(R.string.setting_page_sponsor_alert_title),
+                    style = MaterialTheme.typography.headlineSmallEmphasized,
+                )
+            },
             text = { Text(stringResource(R.string.setting_page_sponsor_alert_desc)) },
             confirmButton = {
-                Button(onClick = {
-                    vm.updateSettings { it.copy(sponsorAlertDismissedAt = launchCount) }
-                    navController.navigate(Screen.SettingDonate)
-                }) {
+                Button(
+                    onClick = {
+                        vm.updateSettings { it.copy(sponsorAlertDismissedAt = launchCount) }
+                        navController.navigate(Screen.SettingDonate)
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                ) {
                     Text(stringResource(R.string.setting_page_sponsor_alert_confirm))
                 }
             },
             dismissButton = {
-                TextButton(onClick = {
-                    vm.updateSettings { it.copy(sponsorAlertDismissedAt = launchCount) }
-                }) {
+                TextButton(
+                    onClick = {
+                        vm.updateSettings { it.copy(sponsorAlertDismissedAt = launchCount) }
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                ) {
                     Text(stringResource(R.string.setting_page_sponsor_alert_dismiss))
                 }
             },

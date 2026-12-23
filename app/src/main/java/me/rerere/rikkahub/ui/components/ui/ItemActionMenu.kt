@@ -1,10 +1,14 @@
 package me.rerere.rikkahub.ui.components.ui
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.DropdownMenu
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Text
@@ -42,33 +46,63 @@ fun ItemActionMenu(
     modifier: Modifier = Modifier,
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val normalActions = remember(actions) { actions.filterNot { it.destructive } }
+    val destructiveActions = remember(actions) { actions.filter { it.destructive } }
+    val groupCount = (if (normalActions.isNotEmpty()) 1 else 0) + (if (destructiveActions.isNotEmpty()) 1 else 0)
+
     Box(modifier = modifier) {
-        IconButton(onClick = { expanded = true }) {
+        IconButton(
+            onClick = { expanded = true },
+            shapes = IconButtonDefaults.shapes(),
+        ) {
             Icon(
                 imageVector = HugeIcons.MoreVertical,
                 contentDescription = stringResource(R.string.more_options),
             )
         }
-        DropdownMenu(
+        DropdownMenuPopup(
             expanded = expanded,
             onDismissRequest = { expanded = false },
         ) {
-            actions.forEach { action ->
-                DropdownMenuItem(
-                    text = { Text(action.text) },
-                    leadingIcon = { Icon(action.icon, contentDescription = null) },
-                    enabled = action.enabled,
-                    colors = if (action.destructive) {
+            var groupIndex = 0
+            if (normalActions.isNotEmpty()) {
+                DropdownMenuGroup(shapes = MenuDefaults.groupShape(index = groupIndex, count = groupCount)) {
+                    normalActions.forEachIndexed { index, action ->
+                        DropdownMenuItem(
+                            text = { Text(action.text) },
+                            leadingIcon = { Icon(action.icon, contentDescription = null) },
+                            enabled = action.enabled,
+                            shape = MenuDefaults.itemShape(index = index, count = normalActions.size).shape,
+                            colors = MenuDefaults.itemColors(),
+                            onClick = {
+                                expanded = false
+                                action.onClick()
+                            },
+                        )
+                    }
+                }
+                groupIndex++
+            }
+            if (destructiveActions.isNotEmpty()) {
+                if (normalActions.isNotEmpty()) {
+                    Spacer(Modifier.height(MenuDefaults.GroupSpacing))
+                }
+                DropdownMenuGroup(shapes = MenuDefaults.groupShape(index = groupIndex, count = groupCount)) {
+                    destructiveActions.forEachIndexed { index, action ->
                         val errorColor = MaterialTheme.colorScheme.error
-                        MenuDefaults.itemColors(textColor = errorColor, leadingIconColor = errorColor)
-                    } else {
-                        MenuDefaults.itemColors()
-                    },
-                    onClick = {
-                        expanded = false
-                        action.onClick()
-                    },
-                )
+                        DropdownMenuItem(
+                            text = { Text(action.text) },
+                            leadingIcon = { Icon(action.icon, contentDescription = null) },
+                            enabled = action.enabled,
+                            shape = MenuDefaults.itemShape(index = index, count = destructiveActions.size).shape,
+                            colors = MenuDefaults.itemColors(textColor = errorColor, leadingIconColor = errorColor),
+                            onClick = {
+                                expanded = false
+                                action.onClick()
+                            },
+                        )
+                    }
+                }
             }
         }
     }

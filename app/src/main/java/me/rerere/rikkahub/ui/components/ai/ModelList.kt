@@ -26,7 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
@@ -685,11 +685,10 @@ private fun ColumnScope.ModelList(
                     if (providerSetting.useAllUpstreamModels) {
                         val syncing = syncStates[providerSetting.id]?.syncing == true
                         if (syncing) {
-                            CircularProgressIndicator(
+                            LoadingIndicator(
                                 modifier = Modifier
                                     .padding(start = 6.dp)
-                                    .size(14.dp),
-                                strokeWidth = 2.dp,
+                                    .size(18.dp),
                             )
                         } else {
                             Icon(

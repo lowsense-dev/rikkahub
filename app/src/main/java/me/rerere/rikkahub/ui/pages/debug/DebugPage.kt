@@ -20,12 +20,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -59,6 +60,7 @@ import me.rerere.rikkahub.ui.components.ui.PagerTab
 import me.rerere.rikkahub.ui.components.ui.PagerTabs
 import me.rerere.rikkahub.ui.context.LocalSettings
 import me.rerere.rikkahub.ui.context.LocalToaster
+import me.rerere.rikkahub.ui.theme.CustomColors
 import me.rerere.rikkahub.ui.theme.JetbrainsMono
 import org.koin.androidx.compose.koinViewModel
 import kotlin.random.Random
@@ -81,14 +83,16 @@ private enum class DebugTab(
 @Composable
 fun DebugPage(vm: DebugVM = koinViewModel()) {
     Scaffold(
+        containerColor = CustomColors.topBarColors.containerColor,
         topBar = {
-            TopAppBar(
+            LargeFlexibleTopAppBar(
                 title = {
                     Text("Debug Mode")
                 },
                 navigationIcon = {
                     BackButton()
-                }
+                },
+                colors = CustomColors.topBarColors,
             )
         }
     ) { contentPadding ->
@@ -237,9 +241,7 @@ private fun MainPage(vm: DebugVM) {
             Text("创建 500k token 对话")
         }
 
-        HorizontalDivider()
-
-        Text("Launch Stats", style = MaterialTheme.typography.labelMedium)
+        Text("Launch Stats", style = MaterialTheme.typography.titleSmallEmphasized, color = MaterialTheme.colorScheme.primary)
 
         val launchCount by vm.launchCount.collectAsStateWithLifecycle()
         var launchCountInput by remember(launchCount) {

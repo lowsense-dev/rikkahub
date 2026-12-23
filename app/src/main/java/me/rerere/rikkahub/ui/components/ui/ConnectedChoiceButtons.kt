@@ -43,6 +43,7 @@ fun <T> ConnectedChoiceButtons(
     selected: T,
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     // 未选中按钮的底色，要和所在容器的底色拉开
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
     minHeight: Dp = 48.dp,
@@ -54,6 +55,7 @@ fun <T> ConnectedChoiceButtons(
         onClick = { option, isSelected -> if (!isSelected) onSelect(option) },
         role = Role.RadioButton,
         growSelected = true,
+        enabled = enabled,
         modifier = modifier.selectableGroup(),
         containerColor = containerColor,
         minHeight = minHeight,
@@ -68,6 +70,7 @@ fun <T> ConnectedMultiChoiceButtons(
     selected: Collection<T>,
     onToggle: (option: T, checked: Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
     minHeight: Dp = 48.dp,
     content: @Composable (option: T, selected: Boolean) -> Unit,
@@ -79,6 +82,7 @@ fun <T> ConnectedMultiChoiceButtons(
         role = Role.Checkbox,
         // 多选时可能同时选中好几个，都变宽没有意义
         growSelected = false,
+        enabled = enabled,
         modifier = modifier,
         containerColor = containerColor,
         minHeight = minHeight,
@@ -93,6 +97,7 @@ private fun <T> ConnectedButtons(
     onClick: (option: T, isSelected: Boolean) -> Unit,
     role: Role,
     growSelected: Boolean,
+    enabled: Boolean,
     modifier: Modifier,
     containerColor: Color,
     minHeight: Dp,
@@ -111,6 +116,7 @@ private fun <T> ConnectedButtons(
             ToggleButton(
                 checked = selected,
                 onCheckedChange = { onClick(option, selected) },
+                enabled = enabled,
                 modifier = Modifier
                     .weight(weight)
                     .heightIn(min = minHeight)

@@ -29,18 +29,19 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
@@ -67,6 +68,7 @@ import me.rerere.rikkahub.data.sync.BackupManager
 import me.rerere.rikkahub.ui.pages.backup.components.BackupDialog
 import me.rerere.rikkahub.ui.components.ui.CardGroup
 import me.rerere.rikkahub.ui.hooks.writeStringPreference
+import me.rerere.rikkahub.ui.theme.CustomColors
 import me.rerere.rikkahub.ui.theme.RikkahubTheme
 import me.rerere.rikkahub.RouteActivity
 import me.rerere.rikkahub.utils.CrashHandler
@@ -179,8 +181,12 @@ class SafeModeActivity : ComponentActivity() {
 
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
+                    containerColor = CustomColors.topBarColors.containerColor,
                     topBar = {
-                        TopAppBar(title = { Text(stringResource(R.string.safe_mode_title)) })
+                        LargeFlexibleTopAppBar(
+                            title = { Text(stringResource(R.string.safe_mode_title)) },
+                            colors = CustomColors.topBarColors,
+                        )
                     }
                 ) { innerPadding ->
                     Column(
@@ -200,7 +206,7 @@ class SafeModeActivity : ComponentActivity() {
                             text = stringResource(
                                 R.string.safe_mode_current_assistant,
                                 settings.getCurrentAssistant().name.ifEmpty { stringResource(R.string.safe_mode_default_assistant) }),
-                            style = MaterialTheme.typography.bodyLarge,
+                            style = MaterialTheme.typography.bodyLargeEmphasized,
                         )
 
                         Button(
@@ -208,13 +214,15 @@ class SafeModeActivity : ComponentActivity() {
                                 startActivity(Intent(this@SafeModeActivity, RouteActivity::class.java))
                                 finish()
                             },
+                            shapes = ButtonDefaults.shapes(),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(stringResource(R.string.safe_mode_enter_app))
                         }
 
-                        OutlinedButton(
+                        FilledTonalButton(
                             onClick = { showAssistantPicker = true },
+                            shapes = ButtonDefaults.shapes(),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(stringResource(R.string.safe_mode_switch_assistant))
@@ -227,6 +235,7 @@ class SafeModeActivity : ComponentActivity() {
                                 exportLauncher.launch("rikkahub_backup_$timestamp.zip")
                             },
                             enabled = !busy,
+                            shapes = ButtonDefaults.shapes(),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
@@ -239,6 +248,7 @@ class SafeModeActivity : ComponentActivity() {
                         OutlinedButton(
                             onClick = { showImportConfirm = true },
                             enabled = !busy,
+                            shapes = ButtonDefaults.shapes(),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(

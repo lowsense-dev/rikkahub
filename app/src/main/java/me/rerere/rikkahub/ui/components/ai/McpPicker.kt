@@ -15,7 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearWavyProgressIndicator
@@ -89,8 +89,8 @@ fun McpPickerButton(
                 contentAlignment = Alignment.Center
             ) {
                 if (loading) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(20.dp)
+                    LoadingIndicator(
+                        modifier = Modifier.size(22.dp)
                     )
                 } else {
                     BadgedBox(
@@ -182,7 +182,7 @@ fun McpPickerListItem(
         modifier = modifier,
         leadingContent = {
             if (loading) {
-                CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                LoadingIndicator(modifier = Modifier.size(24.dp))
             } else {
                 Icon(
                     imageVector = HugeIcons.McpServer,
@@ -293,7 +293,7 @@ fun McpPicker(
                         McpStatus.Connected -> Icon(HugeIcons.McpServer, null)
                         McpStatus.Connecting,
                         is McpStatus.Reconnecting,
-                        McpStatus.Authorizing -> CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                        McpStatus.Authorizing -> LoadingIndicator(modifier = Modifier.size(24.dp))
 
                         is McpStatus.Error,
                         McpStatus.NeedsAuthorization -> Icon(

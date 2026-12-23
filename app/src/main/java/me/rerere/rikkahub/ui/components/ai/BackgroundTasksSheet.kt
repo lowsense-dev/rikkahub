@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -255,7 +255,7 @@ private fun TaskStatusIcon(task: BackgroundShellTask) {
 private fun StopButton(stopping: Boolean, onClick: () -> Unit) {
     IconButton(onClick = onClick, enabled = !stopping) {
         if (stopping) {
-            CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+            LoadingIndicator(modifier = Modifier.size(22.dp))
         } else {
             Icon(HugeIcons.StopCircle, contentDescription = stringResource(R.string.stop))
         }

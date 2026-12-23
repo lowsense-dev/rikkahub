@@ -46,6 +46,7 @@ import androidx.compose.material3.FloatingToolbarDefaults.ScreenOffset
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
@@ -196,6 +197,7 @@ fun WorkspaceDetailPage(id: String) {
                 title = {
                     Text(
                         text = state.workspace?.name ?: stringResource(R.string.workspace_detail_title),
+                        style = MaterialTheme.typography.titleMediumEmphasized,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -206,6 +208,7 @@ fun WorkspaceDetailPage(id: String) {
                         IconButton(
                             onClick = { filePicker.launch(arrayOf("*/*")) },
                             enabled = !state.importing,
+                            shapes = IconButtonDefaults.shapes(),
                         ) {
                             Icon(
                                 HugeIcons.FileImport,
@@ -213,11 +216,17 @@ fun WorkspaceDetailPage(id: String) {
                             )
                         }
                     }
-                    IconButton(onClick = { vm.refresh() }) {
+                    IconButton(
+                        onClick = { vm.refresh() },
+                        shapes = IconButtonDefaults.shapes(),
+                    ) {
                         Icon(HugeIcons.Refresh01, contentDescription = null)
                     }
                     if (state.workspace?.supportsTerminal() == true) {
-                        IconButton(onClick = { navController.navigate(Screen.WorkspaceTerminal(id)) }) {
+                        IconButton(
+                            onClick = { navController.navigate(Screen.WorkspaceTerminal(id)) },
+                            shapes = IconButtonDefaults.shapes(),
+                        ) {
                             Icon(HugeIcons.ComputerTerminal01, contentDescription = null)
                         }
                     }

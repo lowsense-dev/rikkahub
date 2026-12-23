@@ -9,15 +9,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.DropdownMenu
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -34,10 +37,11 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.util.fastForEach
+import androidx.compose.ui.util.fastForEachIndexed
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.ArrowDown01
 import me.rerere.hugeicons.stroke.ArrowUp01
+import me.rerere.hugeicons.stroke.Tick02
 import me.rerere.ui.R
 
 @Composable
@@ -59,17 +63,17 @@ fun <T> Select(
         onExpandedChange = { expanded = it }
     ) {
         Surface(
-            tonalElevation = 4.dp,
-            shape = RoundedCornerShape(50),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shape = CircleShape,
             modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(4.dp))
+                    .clip(CircleShape)
                     .clickable { expanded = true }
-                    .padding(vertical = 8.dp, horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    .padding(vertical = 10.dp, horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 leading()
@@ -89,9 +93,10 @@ fun <T> Select(
             expanded = expanded,
             onDismissRequest = {
                 expanded = false
-            }
+            },
+            shape = MaterialTheme.shapes.large,
         ) {
-            options.fastForEach { option ->
+            options.fastForEachIndexed { index, option ->
                 DropdownMenuItem(
                     onClick = {
                         onOptionSelected(option)
@@ -102,7 +107,11 @@ fun <T> Select(
                     },
                     leadingIcon = optionLeading?.let {
                         { it(option) }
-                    }
+                    },
+                    trailingContent = if (option == selectedOption) {
+                        { Icon(HugeIcons.Tick02, contentDescription = null) }
+                    } else null,
+                    shape = MenuDefaults.itemShape(index = index, count = options.size).shape,
                 )
             }
         }
@@ -115,7 +124,7 @@ fun <T> Select(
  * 刻意不使用 ExposedDropdownMenuBox: 它的 ExposedDropdownMenuPositionProvider 在
  * "菜单高度 > 可见窗口高度 - 96dp" 时会 coerceIn(min > max) 直接抛异常 (issue #1549),
  * 小屏设备上点击底部的可编辑输入框会同时弹出输入法, 极易触发。
- * 普通 DropdownMenu 的定位逻辑对这种情况有兜底, 不会崩溃。
+ * 普通 DropdownMenuPopup 的定位逻辑对这种情况有兜底, 不会崩溃。
  */
 @Composable
 fun <T> SelectTextField(
@@ -140,11 +149,15 @@ fun <T> SelectTextField(
             readOnly = readOnly,
             label = label,
             placeholder = placeholder,
+            shape = MaterialTheme.shapes.medium,
             modifier = Modifier
                 .fillMaxWidth()
                 .onGloballyPositioned { anchorWidth = it.size.width },
             trailingIcon = {
-                IconButton(onClick = { expanded = !expanded }) {
+                IconButton(
+                    onClick = { expanded = !expanded },
+                    shapes = IconButtonDefaults.shapes(),
+                ) {
                     Icon(
                         imageVector = if (expanded) HugeIcons.ArrowUp01 else HugeIcons.ArrowDown01,
                         contentDescription = stringResource(R.string.select_toggle_options)
@@ -165,21 +178,26 @@ fun <T> SelectTextField(
             )
         }
 
-        DropdownMenu(
+        DropdownMenuPopup(
             expanded = expanded,
             onDismissRequest = { expanded = false },
-            modifier = Modifier
-                .width(with(density) { anchorWidth.toDp() })
-                .heightIn(max = 240.dp)
         ) {
-            options.fastForEach { option ->
-                DropdownMenuItem(
-                    text = { Text(text = optionToString(option), maxLines = 1) },
-                    onClick = {
-                        expanded = false
-                        onOptionSelected(option)
-                    }
-                )
+            DropdownMenuGroup(
+                shapes = MenuDefaults.groupShape(index = 0, count = 1),
+                modifier = Modifier
+                    .width(with(density) { anchorWidth.toDp() })
+                    .heightIn(max = 240.dp),
+            ) {
+                options.fastForEachIndexed { index, option ->
+                    DropdownMenuItem(
+                        text = { Text(text = optionToString(option), maxLines = 1) },
+                        shape = MenuDefaults.itemShape(index = index, count = options.size).shape,
+                        onClick = {
+                            expanded = false
+                            onOptionSelected(option)
+                        }
+                    )
+                }
             }
         }
     }

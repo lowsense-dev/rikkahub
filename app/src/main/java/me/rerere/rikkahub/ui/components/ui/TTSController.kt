@@ -3,6 +3,8 @@ package me.rerere.rikkahub.ui.components.ui
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.systemBars
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -75,15 +78,20 @@ fun TTSController(modifier: Modifier = Modifier) {
         modifier = modifier.windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout)),
         alignment = Alignment.BottomStart,
     ) {
-        AnimatedVisibility(visible = isVisible, enter = fadeIn(), exit = fadeOut()) {
+        AnimatedVisibility(
+            visible = isVisible,
+            enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
+                scaleIn(MaterialTheme.motionScheme.fastSpatialSpec()),
+            exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
+                scaleOut(MaterialTheme.motionScheme.fastSpatialSpec()),
+        ) {
             val playbackState by ttsState.playbackState.collectAsState()
             var expand by remember { mutableStateOf(false) }
             Surface(
                 shape = CircleShape,
-                color = MaterialTheme.colorScheme.surface,
-                tonalElevation = 4.dp,
+                color = MaterialTheme.colorScheme.surfaceContainerHighest,
                 modifier = Modifier.padding(8.dp),
-                shadowElevation = 4.dp,
+                shadowElevation = 6.dp,
             ) {
                 Row(
                     modifier = Modifier.padding(4.dp),
@@ -96,7 +104,8 @@ fun TTSController(modifier: Modifier = Modifier) {
                         onClick = {
                             ttsState.stop()
                             isVisible = false
-                        }
+                        },
+                        shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(
                             imageVector = HugeIcons.Cancel01,
@@ -118,7 +127,8 @@ fun TTSController(modifier: Modifier = Modifier) {
                     IconButton(
                         onClick = {
                             expand = !expand
-                        }
+                        },
+                        shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(
                             imageVector = if (expand) HugeIcons.ArrowLeft01 else HugeIcons.ArrowRight01,
@@ -136,7 +146,8 @@ private fun FastForwardButton(ttsState: CustomTtsState) {
     IconButton(
         onClick = {
             ttsState.fastForward(5000)
-        }
+        },
+        shapes = IconButtonDefaults.shapes(),
     ) {
         Icon(
             imageVector = HugeIcons.Forward02,
@@ -162,6 +173,7 @@ private fun PlayPauseButton(
                 }
             }
         },
+        shapes = IconButtonDefaults.shapes(),
         colors = IconButtonDefaults.filledTonalIconButtonColors(
             containerColor = MaterialTheme.colorScheme.tertiaryContainer,
             contentColor = MaterialTheme.colorScheme.onTertiaryContainer

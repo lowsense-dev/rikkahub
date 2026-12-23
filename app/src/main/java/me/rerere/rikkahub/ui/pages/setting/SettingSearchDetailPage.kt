@@ -12,12 +12,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeFlexibleTopAppBar
@@ -25,10 +26,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -50,6 +47,9 @@ import kotlinx.serialization.json.JsonPrimitive
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.ui.components.nav.BackButton
 import me.rerere.rikkahub.ui.components.richtext.CodeTextField
+import me.rerere.rikkahub.ui.components.ui.ConnectedChoiceButtons
+import me.rerere.rikkahub.ui.components.ui.ConnectedChoiceLabel
+import me.rerere.rikkahub.ui.components.ui.ExpressiveSwitch
 import me.rerere.rikkahub.ui.context.LocalNavController
 import me.rerere.rikkahub.ui.theme.CustomColors
 import me.rerere.rikkahub.ui.theme.JetbrainsMono
@@ -295,9 +295,8 @@ private fun SearchTestSection(
                     enabled = query.isNotBlank() && !testing
                 ) {
                     if (testing) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.padding(4.dp),
-                            strokeWidth = 2.dp
+                        LoadingIndicator(
+                            modifier = Modifier.size(22.dp),
                         )
                     } else {
                         Icon(
@@ -384,20 +383,15 @@ internal fun TavilyOptions(
         }
     ) {
         val depthOptions = listOf("basic", "advanced")
-        SingleChoiceSegmentedButtonRow(
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            depthOptions.forEachIndexed { index, depth ->
-                SegmentedButton(
-                    shape = SegmentedButtonDefaults.itemShape(index = index, count = depthOptions.size),
-                    onClick = {
-                        onUpdateOptions(options.copy(depth = depth))
-                    },
-                    selected = options.depth == depth
-                ) {
-                    Text(depth.replaceFirstChar { it.uppercase() })
-                }
-            }
+        ConnectedChoiceButtons(
+            options = depthOptions,
+            selected = options.depth,
+            onSelect = { depth -> onUpdateOptions(options.copy(depth = depth)) },
+        ) { depth, selected ->
+            ConnectedChoiceLabel(
+                text = depth.replaceFirstChar { it.uppercase() },
+                selected = selected,
+            )
         }
     }
 
@@ -409,7 +403,7 @@ internal fun TavilyOptions(
             Text("Let Tavily generate an answer summary alongside the search results")
         },
         tail = {
-            Switch(
+            ExpressiveSwitch(
                 checked = options.includeAnswer,
                 onCheckedChange = { checked ->
                     onUpdateOptions(options.copy(includeAnswer = checked))
@@ -473,17 +467,15 @@ internal fun DoubaoOptions(
     }
 
     FormItem(label = { Text("Mode") }) {
-        val modes = DoubaoSearchMode.entries
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-            modes.forEachIndexed { index, mode ->
-                SegmentedButton(
-                    shape = SegmentedButtonDefaults.itemShape(index, modes.size),
-                    onClick = { onUpdateOptions(options.copy(mode = mode)) },
-                    selected = options.mode == mode
-                ) {
-                    Text(mode.name.lowercase().replaceFirstChar(Char::uppercase))
-                }
-            }
+        ConnectedChoiceButtons(
+            options = DoubaoSearchMode.entries,
+            selected = options.mode,
+            onSelect = { mode -> onUpdateOptions(options.copy(mode = mode)) },
+        ) { mode, selected ->
+            ConnectedChoiceLabel(
+                text = mode.name.lowercase().replaceFirstChar(Char::uppercase),
+                selected = selected,
+            )
         }
     }
 }
@@ -589,20 +581,15 @@ internal fun SearchLinkUpOptions(
         }
     ) {
         val depthOptions = listOf("standard", "deep")
-        SingleChoiceSegmentedButtonRow(
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            depthOptions.forEachIndexed { index, depth ->
-                SegmentedButton(
-                    shape = SegmentedButtonDefaults.itemShape(index = index, count = depthOptions.size),
-                    onClick = {
-                        onUpdateOptions(options.copy(depth = depth))
-                    },
-                    selected = options.depth == depth
-                ) {
-                    Text(depth.replaceFirstChar { it.uppercase() })
-                }
-            }
+        ConnectedChoiceButtons(
+            options = depthOptions,
+            selected = options.depth,
+            onSelect = { depth -> onUpdateOptions(options.copy(depth = depth)) },
+        ) { depth, selected ->
+            ConnectedChoiceLabel(
+                text = depth.replaceFirstChar { it.uppercase() },
+                selected = selected,
+            )
         }
     }
 }
@@ -940,7 +927,7 @@ internal fun BochaOptions(
             Text(stringResource(R.string.search_detail_summary_desc))
         },
         tail = {
-            Switch(
+            ExpressiveSwitch(
                 checked = options.summary,
                 onCheckedChange = { checked ->
                     onUpdateOptions(options.copy(summary = checked))
@@ -975,20 +962,15 @@ internal fun RikkaHubOptions(
         }
     ) {
         val depthOptions = listOf("standard", "deep")
-        SingleChoiceSegmentedButtonRow(
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            depthOptions.forEachIndexed { index, depth ->
-                SegmentedButton(
-                    shape = SegmentedButtonDefaults.itemShape(index = index, count = depthOptions.size),
-                    onClick = {
-                        onUpdateOptions(options.copy(depth = depth))
-                    },
-                    selected = options.depth == depth
-                ) {
-                    Text(depth.replaceFirstChar { it.uppercase() })
-                }
-            }
+        ConnectedChoiceButtons(
+            options = depthOptions,
+            selected = options.depth,
+            onSelect = { depth -> onUpdateOptions(options.copy(depth = depth)) },
+        ) { depth, selected ->
+            ConnectedChoiceLabel(
+                text = depth.replaceFirstChar { it.uppercase() },
+                selected = selected,
+            )
         }
     }
 }

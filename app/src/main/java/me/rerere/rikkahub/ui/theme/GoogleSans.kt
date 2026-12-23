@@ -381,6 +381,7 @@ object GoogleSansFlex {
                 Font(
                     R.font.google_sans_flex,
                     variationSettings = FontVariation.Settings(
+                        FontVariation.weight(FontWeight.Normal.weight),
                         FontVariation.width(100f),
                         FontVariation.grade(0),
                         FontVariation.opticalSizing(22.sp),
@@ -389,7 +390,7 @@ object GoogleSansFlex {
                 Font(
                     R.font.google_sans_flex, // Google Sans
                     variationSettings = FontVariation.Settings(
-                        FontVariation.weight(FontWeight.Medium.weight),
+                        FontVariation.weight(FontWeight.Normal.weight),
                         FontVariation.width(100f),
                         FontVariation.grade(0),
                         FontVariation.opticalSizing(22.sp),

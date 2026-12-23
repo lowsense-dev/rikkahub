@@ -99,7 +99,10 @@ fun HomePage(vm: HomeVM = koinViewModel()) {
                     actions = {
                         // 新建、排序、删除助手都在原来的助手管理页
                         if (tab == HomeTab.Assistants) {
-                            IconButton(onClick = { navController.navigate(Screen.Assistant) }) {
+                            IconButton(
+                                onClick = { navController.navigate(Screen.Assistant) },
+                                shapes = IconButtonDefaults.shapes(),
+                            ) {
                                 Icon(HugeIcons.UserSettings01, stringResource(R.string.assistant_page_title))
                             }
                         }
@@ -276,7 +279,7 @@ private fun HomeToolbar(
             IconToggleButton(
                 checked = item == selected,
                 onCheckedChange = { onSelect(item) },
-                shapes = IconButtonDefaults.toggleableShapes(shape = CircleShape, checkedShape = CircleShape),
+                shapes = IconButtonDefaults.toggleableShapes(),
                 colors = IconButtonDefaults.iconToggleButtonColors(
                     checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                     checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,

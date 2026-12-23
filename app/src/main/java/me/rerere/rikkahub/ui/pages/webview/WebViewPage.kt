@@ -6,6 +6,7 @@ import me.rerere.hugeicons.stroke.Bug01
 import me.rerere.hugeicons.stroke.Earth
 import me.rerere.hugeicons.stroke.Refresh01
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,12 +14,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -39,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import me.rerere.hugeicons.stroke.MoreVertical
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.ui.components.nav.BackButton
+import me.rerere.rikkahub.ui.theme.CustomColors
 import me.rerere.rikkahub.ui.theme.JetbrainsMono
 import me.rerere.ui.webview.WEB_VIEW_BASE_URL
 import me.rerere.ui.webview.WebView
@@ -91,54 +96,66 @@ fun WebViewPage(url: String, contentId: String) {
                         text = state.pageTitle?.takeIf { it.isNotEmpty() } ?: state.currentUrl
                         ?: "",
                         maxLines = 1,
-                        style = MaterialTheme.typography.titleSmall
+                        style = MaterialTheme.typography.titleMediumEmphasized
                     )
                 },
                 navigationIcon = {
                     BackButton()
                 },
+                colors = CustomColors.topBarColors,
                 actions = {
-                    IconButton(onClick = { state.reload() }) {
+                    IconButton(
+                        onClick = { state.reload() },
+                        shapes = IconButtonDefaults.shapes(),
+                    ) {
                         Icon(HugeIcons.Refresh01, contentDescription = stringResource(R.string.refresh))
                     }
 
                     IconButton(
                         onClick = { state.goForward() },
-                        enabled = state.canGoForward
+                        enabled = state.canGoForward,
+                        shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(HugeIcons.ArrowRight01, contentDescription = stringResource(R.string.webview_page_forward))
                     }
 
                     val urlHandler = LocalUriHandler.current
-                    IconButton(
-                        onClick = { showDropdown = true }
-                    ) {
-                        Icon(HugeIcons.MoreVertical, contentDescription = stringResource(R.string.more_options))
+                    Box {
+                        IconButton(
+                            onClick = { showDropdown = true },
+                            shapes = IconButtonDefaults.shapes(),
+                        ) {
+                            Icon(HugeIcons.MoreVertical, contentDescription = stringResource(R.string.more_options))
+                        }
 
-                        DropdownMenu(
+                        DropdownMenuPopup(
                             expanded = showDropdown,
                             onDismissRequest = { showDropdown = false }
                         ) {
-                            DropdownMenuItem(
-                                text = { Text("Open in Browser") },
-                                leadingIcon = { Icon(HugeIcons.Earth, contentDescription = null) },
-                                onClick = {
-                                    showDropdown = false
-                                    state.currentUrl?.let { url ->
-                                        if (url.isNotBlank()) {
-                                            urlHandler.openUri(url)
+                            DropdownMenuGroup(shapes = MenuDefaults.groupShape(index = 0, count = 1)) {
+                                DropdownMenuItem(
+                                    text = { Text("Open in Browser") },
+                                    shape = MenuDefaults.itemShape(index = 0, count = 2).shape,
+                                    leadingIcon = { Icon(HugeIcons.Earth, contentDescription = null) },
+                                    onClick = {
+                                        showDropdown = false
+                                        state.currentUrl?.let { url ->
+                                            if (url.isNotBlank()) {
+                                                urlHandler.openUri(url)
+                                            }
                                         }
                                     }
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text("Console Logs") },
-                                leadingIcon = { Icon(HugeIcons.Bug01, contentDescription = null) },
-                                onClick = {
-                                    showDropdown = false
-                                    showConsoleSheet = true
-                                }
-                            )
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("Console Logs") },
+                                    shape = MenuDefaults.itemShape(index = 1, count = 2).shape,
+                                    leadingIcon = { Icon(HugeIcons.Bug01, contentDescription = null) },
+                                    onClick = {
+                                        showDropdown = false
+                                        showConsoleSheet = true
+                                    }
+                                )
+                            }
                         }
                     }
                 }

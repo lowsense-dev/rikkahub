@@ -1,10 +1,13 @@
 package me.rerere.ui.sketch
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.FilledTonalIconToggleButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,24 +30,29 @@ internal fun SketchBrushMenu(state: SketchState) {
             onCheckedChange = {
                 if (state.tool == SketchTool.Brush) expanded = true else state.useBrush(state.brush)
             },
+            shapes = IconButtonDefaults.toggleableShapes(),
         ) {
             Icon(state.brush.icon, contentDescription = stringResource(state.brush.label))
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            SketchBrush.entries.forEach { brush ->
-                DropdownMenuItem(
-                    text = { Text(stringResource(brush.label)) },
-                    leadingIcon = { Icon(brush.icon, contentDescription = null) },
-                    trailingIcon = if (state.brush == brush) {
-                        { Icon(HugeIcons.Tick02, contentDescription = null) }
-                    } else {
-                        null
-                    },
-                    onClick = {
-                        expanded = false
-                        state.useBrush(brush)
-                    },
-                )
+        DropdownMenuPopup(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuGroup(shapes = MenuDefaults.groupShape(index = 0, count = 1)) {
+                val entries = SketchBrush.entries
+                entries.forEachIndexed { index, brush ->
+                    DropdownMenuItem(
+                        text = { Text(stringResource(brush.label)) },
+                        shape = MenuDefaults.itemShape(index = index, count = entries.size).shape,
+                        leadingIcon = { Icon(brush.icon, contentDescription = null) },
+                        trailingContent = if (state.brush == brush) {
+                            { Icon(HugeIcons.Tick02, contentDescription = null) }
+                        } else {
+                            null
+                        },
+                        onClick = {
+                            expanded = false
+                            state.useBrush(brush)
+                        },
+                    )
+                }
             }
         }
     }
